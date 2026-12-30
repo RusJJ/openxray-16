@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launcher_background">#141618</color>
+    <color name="launcher_surface">#202226</color>
+    <color name="launcher_secondary_button">#303237</color>
+    <color name="launcher_text">#F7F7F7</color>
+    <color name="launcher_secondary">#C6C9CE</color>
+    <color name="launcher_accent">#F5F5F5</color>
+    <color name="launcher_ink">#151719</color>
+    <color name="launcher_disabled">#37393E</color>
+    <dimen name="launcher_card_padding">16dp</dimen>
+
+    <style name="LauncherHeroTitle">
+        <item name="android:layout_gravity">bottom</item>
+        <item name="android:paddingTop">42dp</item>
+        <item name="android:paddingBottom">20dp</item>
+    </style>
+
+    <style name="LauncherTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/launcher_background</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:statusBarColor">@color/launcher_background</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:colorAccent">@color/launcher_accent</item>
+        <item name="android:colorBackground">@color/launcher_background</item>
+    </style>
+
+    <style name="LauncherSectionTitle">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/launcher_text</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:accessibilityHeading">true</item>
+    </style>
+
+    <style name="LauncherRow">
+        <item name="android:paddingHorizontal">8dp</item>
+        <item name="android:paddingVertical">10dp</item>
+        <item name="android:minHeight">50dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/launcher_text</item>
+    </style>
+
+    <style name="LauncherButton" parent="@android:style/Widget.Material.Button.Borderless">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:singleLine">false</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/launcher_accent</item>
+    </style>
+
+    <style name="LauncherSwitch">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:switchPadding">12dp</item>
+        <item name="android:textColor">@color/launcher_text</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+    </style>
+</resources>

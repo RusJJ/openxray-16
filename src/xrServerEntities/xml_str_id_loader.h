@@ -112,6 +112,7 @@ void CSXML_IdToIndex::DeleteIdToIndexData()
     _destroy_item_data_vector_cont(m_pItemDataVector);
 
     xr_delete(m_pItemDataVector);
+    file_str = nullptr;
 }
 
 TEMPLATE_SPECIALIZATION

@@ -4,15 +4,7 @@
 #include "xrCore/Threading/Lock.hpp"
 #include "xrCore/Threading/ScopeLock.hpp"
 
-#if defined(XR_ARCHITECTURE_X86) || defined(XR_ARCHITECTURE_X64) || defined(XR_ARCHITECTURE_E2K) || defined(XR_ARCHITECTURE_PPC64)
-#include <xmmintrin.h>
-#elif defined(XR_ARCHITECTURE_ARM) || defined(XR_ARCHITECTURE_ARM64)
-#include "sse2neon/sse2neon.h"
-#elif defined(XR_ARCHITECTURE_RISCV)
-#include "sse2rvv/sse2rvv.h"
-#else
-#error Add your platform here
-#endif
+#include "ray_simd.h"
 
 extern Fvector c_spatial_offset[8];
 
@@ -20,7 +12,7 @@ namespace Spatial
 {
 struct alignas(16) vec_t : public Fvector3
 {
-    float pad;
+    float pad = 0.f;
 };
 // static vec_t	vec_c	( float _x, float _y, float _z)	{ vec_t v; v.x=_x;v.y=_y;v.z=_z;v.pad=0; return v; }
 
@@ -358,7 +350,7 @@ void ISpatial_DB::q_ray(
     Stats.Query.Begin();
     q_result = &R;
     q_result->clear();
-    if (CPU::HasSSE)
+    if (CDB::UseRaySIMD())
     {
         if (_o & O_ONLYFIRST)
         {

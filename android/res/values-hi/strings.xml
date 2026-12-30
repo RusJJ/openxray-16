@@ -1,0 +1,33 @@
+<resources>
+    <string name="launcher_game_folder">गेम की फ़ाइलें</string>
+    <string name="launcher_startup">शुरुआत</string>
+    <string name="launcher_choose_folder">फ़ोल्डर चुनें</string>
+    <string name="launcher_reset_folder">OpenXR16 फ़ोल्डर</string>
+    <string name="launcher_play">खेलें</string>
+    <string name="launcher_share_log">गेम लॉग साझा करें</string>
+    <string name="launcher_game_memory">मेमोरी कम होने से Android ने गेम बंद कर दिया।</string>
+    <string name="launcher_game_anr">गेम ने जवाब देना बंद कर दिया, इसलिए Android ने उसे बंद कर दिया।</string>
+    <string name="launcher_game_crashed">गेम क्रैश हो गया।</string>
+    <string name="launcher_allow_storage">ऐक्सेस दें</string>
+    <string name="launcher_skip_intro">शुरुआती वीडियो छोड़ें</string>
+    <string name="launcher_storage_title">स्टोरेज का ऐक्सेस</string>
+    <string name="launcher_storage_all_files">शेयर किए गए फ़ोल्डर से मूल PC गेम की फ़ाइलें लोड करने के लिए Android सेटिंग में सभी फ़ाइलों का ऐक्सेस दें। ऐप के फ़ोल्डर के लिए यह अनुमति ज़रूरी नहीं है।</string>
+    <string name="launcher_storage_legacy">शेयर किए गए फ़ोल्डर से मूल PC गेम की फ़ाइलें लोड करने के लिए स्टोरेज का ऐक्सेस दें। ऐप के फ़ोल्डर के लिए यह अनुमति ज़रूरी नहीं है।</string>
+    <string name="launcher_continue">जारी रखें</string>
+    <string name="launcher_storage_required">शेयर किए गए फ़ोल्डर के लिए स्टोरेज का ऐक्सेस दें।</string>
+    <string name="launcher_storage_settings_missing">Android में स्टोरेज की अनुमति की सेटिंग नहीं खुल सकी।</string>
+    <string name="launcher_storage_locations">स्टोरेज की जगहें</string>
+    <string name="launcher_internal_storage">इंटरनल स्टोरेज</string>
+    <string name="launcher_folder_back">← वापस</string>
+    <string name="launcher_use_folder">यह फ़ोल्डर चुनें</string>
+    <string name="launcher_folder_unavailable">फ़ोल्डर उपलब्ध नहीं है। स्टोरेज फिर से जोड़ें या दूसरा फ़ोल्डर चुनें।</string>
+    <string name="launcher_no_folder">कोई फ़ोल्डर उपलब्ध नहीं है</string>
+    <string name="launcher_folder_read_only">गेम सेव करने के लिए ऐसा फ़ोल्डर चुनें जिसमें फ़ाइलें लिख सकें।</string>
+    <string name="launcher_ready">फ़ाइलें तैयार हैं</string>
+    <string name="launcher_not_ready">फ़ाइलें जाँचें</string>
+    <string name="picker_empty">कोई सबफ़ोल्डर नहीं</string>
+    <string name="launcher_sound">ध्वनि</string>
+    <string name="launcher_app_folder">ऐप फ़ोल्डर</string>
+    <string name="launcher_missing">Shadow of Chernobyl या Call of Pripyat का फ़ोल्डर चुनें।</string>
+    <string name="launcher_preparing">गेम तैयार हो रहा है...</string>
+</resources>

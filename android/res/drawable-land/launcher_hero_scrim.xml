@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <gradient
+                android:angle="270"
+                android:startColor="#E0141618"
+                android:centerColor="#40141618"
+                android:endColor="#00141618" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <gradient
+                android:angle="0"
+                android:centerX="0.64"
+                android:startColor="#00141618"
+                android:centerColor="#00141618"
+                android:endColor="@color/launcher_background" />
+        </shape>
+    </item>
+</layer-list>

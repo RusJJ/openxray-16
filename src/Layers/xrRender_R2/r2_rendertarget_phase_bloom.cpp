@@ -387,8 +387,13 @@ void CRenderTarget::phase_bloom()
             CalcGauss_wave(w0, w1, kernel, kernel / 3.f, ps_r2_ls_bloom_kernel_scale);
             u_setrt(RCache, rt_Bloom_2, 0, 0, 0); // No need for ZBuffer at all
             RCache.set_Element(s_bloom->E[1]);
+#ifdef XR_OPENGL_ES
+            const Fvector4 weights[] = { w0, w1 };
+            RCache.set_ca("weight", 0, weights, 2);
+#else
             RCache.set_ca("weight", 0, w0);
             RCache.set_ca("weight", 1, w1);
+#endif
             RCache.set_Geometry(g_bloom_filter);
             RCache.Render(D3DPT_TRIANGLELIST, Offset, 0, 4, 0, 2);
         }
@@ -519,8 +524,13 @@ void CRenderTarget::phase_bloom()
             CalcGauss_wave(w0, w1, kernel, kernel / 3.f, ps_r2_ls_bloom_kernel_scale);
             u_setrt(RCache, rt_Bloom_1, 0, 0, 0); // No need for ZBuffer at all
             RCache.set_Element(s_bloom->E[2]);
+#ifdef XR_OPENGL_ES
+            const Fvector4 weights[] = { w0, w1 };
+            RCache.set_ca("weight", 0, weights, 2);
+#else
             RCache.set_ca("weight", 0, w0);
             RCache.set_ca("weight", 1, w1);
+#endif
             RCache.set_Geometry(g_bloom_filter);
             RCache.Render(D3DPT_TRIANGLELIST, Offset, 0, 4, 0, 2);
         }

@@ -11,6 +11,10 @@
 
 CInput* pInput = nullptr;
 
+#ifdef XR_PLATFORM_ANDROID
+void AndroidTouchUpdate(bool reset);
+#endif
+
 class DummyReceiver : public IInputReceiver
 {
 public:
@@ -125,6 +129,11 @@ void CInput::OpenController(int idx)
     const auto controller = SDL_GameControllerOpen(idx);
     if (!controller)
         return;
+    if (std::find(controllers.begin(), controllers.end(), controller) != controllers.end())
+    {
+        SDL_GameControllerClose(controller);
+        return;
+    }
 
     if (psControllerFlags.test(ControllerEnableSensors))
         SDL_GameControllerSetSensorEnabled(controller, SDL_SENSOR_GYRO, SDL_TRUE);
@@ -141,6 +150,9 @@ void CInput::DumpStatistics(IGameFont& font, IPerformanceAlert* alert)
 
 void CInput::SetCurrentInputType(InputType type)
 {
+    if (currentInputType == type)
+        return;
+
     currentInputType = type;
 
     switch (type)
@@ -187,9 +199,10 @@ void CInput::MouseUpdate()
     mouseAxisState[3] = 0;
 
     SDL_Event events[MAX_MOUSE_EVENTS];
-    SDL_PumpEvents();
     const auto count = SDL_PeepEvents(events, MAX_MOUSE_EVENTS,
         SDL_GETEVENT, SDL_MOUSEMOTION, SDL_MOUSEWHEEL);
+    if (count > 0)
+        SetCurrentInputType(KeyboardMouse);
 
     for (int i = 0; i < count; ++i)
     {
@@ -207,6 +220,13 @@ void CInput::MouseUpdate()
 
         case SDL_MOUSEBUTTONDOWN:
         {
+            if (!event.button.button || event.button.button > COUNT_MOUSE_BUTTONS)
+                break;
+            if (offs[0] || offs[1])
+            {
+                cbStack.back()->IR_OnMouseMove(offs[0], offs[1]);
+                offs[0] = offs[1] = 0;
+            }
             const auto idx = RemapIdx[event.button.button - 1];
             mouseState[idx] = true;
             cbStack.back()->IR_OnMousePress(IdxToKey[idx]);
@@ -214,6 +234,8 @@ void CInput::MouseUpdate()
         }
         case SDL_MOUSEBUTTONUP:
         {
+            if (!event.button.button || event.button.button > COUNT_MOUSE_BUTTONS)
+                break;
             const auto idx = RemapIdx[event.button.button - 1];
             mouseState[idx] = false;
             cbStack.back()->IR_OnMouseRelease(IdxToKey[idx]);
@@ -256,6 +278,11 @@ void CInput::KeyUpdate()
     // Let iGetAsyncKeyState work correctly during this frame immediately
     for (int i = 0; i < count; ++i)
     {
+#ifdef XR_PLATFORM_ANDROID
+        if ((events[i].type == SDL_KEYDOWN || events[i].type == SDL_KEYUP) &&
+            events[i].key.keysym.scancode == SDL_SCANCODE_AC_BACK)
+            events[i].key.keysym.scancode = SDL_SCANCODE_ESCAPE;
+#endif
         const SDL_Event& event = events[i];
 
         switch (event.type)
@@ -376,7 +403,10 @@ void CInput::ControllerUpdate()
             const auto controller = SDL_GameControllerFromInstanceID(event.cdevice.which);
             const auto it = std::find(controllers.begin(), controllers.end(), controller);
             if (it != controllers.end())
+            {
+                SDL_GameControllerClose(*it);
                 controllers.erase(it);
+            }
             break;
         }
 
@@ -399,7 +429,6 @@ void CInput::ControllerUpdate()
     else if (currentInputType != Controller)
         return;
 
-    SDL_PumpEvents();
     count = SDL_PeepEvents(events, MAX_CONTROLLER_EVENTS,
         SDL_GETEVENT, SDL_CONTROLLERAXISMOTION, SDL_CONTROLLERSENSORUPDATE);
 
@@ -750,6 +779,9 @@ void CInput::OnAppActivate(void)
 
 void CInput::OnAppDeactivate(void)
 {
+#ifdef XR_PLATFORM_ANDROID
+    AndroidTouchUpdate(true);
+#endif
     if (CurrentIR())
         CurrentIR()->IR_OnDeactivate();
 
@@ -770,6 +802,10 @@ void CInput::OnFrame(void)
 
     if (Device.dwPrecacheFrame == 0 && !Device.IsAnselActive)
     {
+        SDL_PumpEvents();
+#ifdef XR_PLATFORM_ANDROID
+        AndroidTouchUpdate(false);
+#endif
         ControllerUpdate();
         KeyUpdate();
         MouseUpdate();

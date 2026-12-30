@@ -14,6 +14,17 @@
 
 #include "xrParticles/psystem.h"
 
+#if defined(XR_PLATFORM_ANDROID)
+#   define XR_OPENGL_ES
+#   define XR_GLSL_VERSION (GLAD_GL_ES_VERSION_3_2 ? "#version 320 es" : \
+                            GLAD_GL_ES_VERSION_3_1 ? "#version 310 es" : "#version 300 es")
+#elif defined(XR_PLATFORM_WEB)
+#   define XR_OPENGL_ES
+#   define XR_GLSL_VERSION "#version 300 es"
+#else
+#   define XR_GLSL_VERSION "#version 410"
+#endif
+
 #include "glad/gl.h"
 #include <SDL_opengl.h>
 #include <SDL_opengl_glext.h>

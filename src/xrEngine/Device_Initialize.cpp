@@ -64,10 +64,10 @@ void CRenderDevice::Initialize()
             title = "S.T.A.L.K.E.R.: Clear Sky";
         }
 
-        title = READ_IF_EXISTS(pSettingsOpenXRay, r_string_wb,
-            "window", "title", title).c_str();
-
-        xr_strcpy(Core.ApplicationTitle, title);
+        const shared_str windowTitle = READ_IF_EXISTS(pSettingsOpenXRay, r_string_wb,
+            "window", "title", title);
+        xr_strcpy(Core.ApplicationTitle, windowTitle.c_str());
+        title = Core.ApplicationTitle;
         SetSDLSettings(title);
 
         m_sdlWnd = SDL_CreateWindow(title, 0, 0, 640, 480, flags);

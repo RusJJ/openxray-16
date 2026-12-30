@@ -607,18 +607,18 @@ void Encode(void) /* compression */
     fs.PutFlush();
 }
 
-bool Decode(int total_size) /* recover */
+bool Decode(size_t total_size) /* recover */
 {
     int i, j, k, r, c;
     unsigned int count;
 
-    textsize = (fs._getb());
-    textsize |= (fs._getb() << 8);
-    textsize |= (fs._getb() << 16);
-    textsize |= (fs._getb() << 24);
-    if (textsize == 0)
+    if (fs.InputSize() < 4)
         return false;
-    if (total_size != -1 && static_cast<int>(textsize) > total_size)
+    textsize = unsigned(fs._getb());
+    textsize |= unsigned(fs._getb()) << 8;
+    textsize |= unsigned(fs._getb()) << 16;
+    textsize |= unsigned(fs._getb()) << 24;
+    if (!textsize || textsize > total_size || textsize > 0x7fffffffU)
         return false;
 
     fs.Init_Output(textsize);
@@ -641,6 +641,11 @@ bool Decode(int total_size) /* recover */
         {
             i = (r - DecodePosition() - 1) & (N - 1);
             j = c - 255 + THRESHOLD;
+            if (unsigned(j) > textsize - count)
+            {
+                fs.OutRelease();
+                return false;
+            }
             for (k = 0; k < j; k++)
             {
                 c = text_buf[(i + k) & (N - 1)];
@@ -701,7 +706,12 @@ size_t _readLZ(int hf, void*& d, size_t size)
     fs.Init_Input(data, data + size);
 
     // Actual compression
-    Decode(-1);
+    if (!Decode(size_t(-1)))
+    {
+        xr_free(data);
+        d = nullptr;
+        return 0;
+    }
 
     // Flush cache
     xr_free(data);

@@ -1,0 +1,41 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/picker_panel"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/launcher_panel" android:orientation="vertical" android:padding="16dp">
+
+    <TextView android:id="@+id/picker_title" style="@style/LauncherSectionTitle"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="8dp" android:paddingBottom="6dp" />
+
+    <TextView android:id="@+id/picker_path"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="8dp" android:paddingBottom="8dp"
+        android:textColor="@color/launcher_secondary" android:textSize="14sp"
+        android:visibility="gone" />
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <ListView android:id="@+id/picker_list" android:layout_width="match_parent"
+            android:layout_height="match_parent" android:divider="@null" />
+        <ScrollView android:id="@+id/picker_body" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:visibility="gone">
+            <TextView android:id="@+id/picker_message"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:padding="8dp" android:textColor="@color/launcher_secondary" android:textSize="16sp" />
+        </ScrollView>
+        <TextView android:id="@+id/picker_empty" android:visibility="gone" android:layout_width="match_parent"
+            android:layout_height="match_parent" android:minHeight="64dp" android:gravity="center" android:textColor="@color/launcher_secondary"
+            android:text="@string/picker_empty" />
+    </FrameLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:layout_marginTop="10dp">
+        <Button android:id="@+id/picker_back" style="@style/LauncherButton"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:background="@drawable/launcher_choose_button" android:paddingHorizontal="8dp" />
+        <Button android:id="@+id/picker_use" style="@style/LauncherButton"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:layout_marginStart="10dp" android:paddingHorizontal="8dp"
+            android:background="@drawable/launcher_play_button" android:textColor="@color/launcher_background"
+            android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

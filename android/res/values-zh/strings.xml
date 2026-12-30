@@ -1,0 +1,33 @@
+<resources>
+    <string name="launcher_game_folder">游戏文件</string>
+    <string name="launcher_startup">启动</string>
+    <string name="launcher_choose_folder">选择文件夹</string>
+    <string name="launcher_reset_folder">使用 OpenXR16 文件夹</string>
+    <string name="launcher_play">开始游戏</string>
+    <string name="launcher_share_log">分享游戏日志</string>
+    <string name="launcher_game_memory">Android 因内存不足关闭了游戏。</string>
+    <string name="launcher_game_anr">游戏无响应，Android 已关闭游戏。</string>
+    <string name="launcher_game_crashed">游戏上次崩溃了。</string>
+    <string name="launcher_allow_storage">允许存储访问</string>
+    <string name="launcher_skip_intro">跳过开场视频</string>
+    <string name="launcher_storage_title">存储访问权限</string>
+    <string name="launcher_storage_all_files">如需从共享文件夹读取原版 PC 游戏文件，请在 Android 设置中允许访问所有文件。使用应用文件夹无需此权限。</string>
+    <string name="launcher_storage_legacy">如需从共享文件夹读取原版 PC 游戏文件，请允许访问存储空间。使用应用文件夹无需此权限。</string>
+    <string name="launcher_continue">继续</string>
+    <string name="launcher_storage_required">请允许访问存储空间以使用共享文件夹。</string>
+    <string name="launcher_storage_settings_missing">Android 无法打开存储权限设置。</string>
+    <string name="launcher_storage_locations">存储位置</string>
+    <string name="launcher_internal_storage">内部存储空间</string>
+    <string name="launcher_folder_back">← 返回</string>
+    <string name="launcher_use_folder">使用此文件夹</string>
+    <string name="launcher_folder_unavailable">文件夹不可用。请重新连接存储设备或选择其他文件夹。</string>
+    <string name="launcher_no_folder">没有可用的文件夹</string>
+    <string name="launcher_folder_read_only">请选择可写入的文件夹，以便保存游戏进度。</string>
+    <string name="launcher_ready">文件已就绪</string>
+    <string name="launcher_not_ready">文件未就绪</string>
+    <string name="picker_empty">没有子文件夹</string>
+    <string name="launcher_sound">声音</string>
+    <string name="launcher_app_folder">应用文件夹</string>
+    <string name="launcher_missing">请选择切尔诺贝利的阴影或普里皮亚季的召唤安装目录。</string>
+    <string name="launcher_preparing">正在准备游戏...</string>
+</resources>

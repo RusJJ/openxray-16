@@ -108,13 +108,24 @@ void CTexture::apply_theora(CBackend& cmd_list, u32 dwStage)
         // Clear and map buffer for writing
         glBindBuffer(GL_PIXEL_UNPACK_BUFFER, pBuffer);
         CHK_GL(glBufferData(GL_PIXEL_UNPACK_BUFFER, _w * _h * 4, nullptr, GL_STREAM_DRAW)); // Invalidate buffer
+#ifdef XR_PLATFORM_ANDROID
+        CHK_GL(pBits = static_cast<u32*>(glMapBufferRange(GL_PIXEL_UNPACK_BUFFER, 0, _w * _h * 4, GL_MAP_WRITE_BIT)));
+        constexpr GLenum format = GL_RGBA;
+#else
         CHK_GL(pBits = (u32*)glMapBuffer(GL_PIXEL_UNPACK_BUFFER, GL_WRITE_ONLY));
+        constexpr GLenum format = GL_BGRA;
+#endif
+        if (!pBits)
+        {
+            glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
+            return;
+        }
 
         // Write to the buffer and copy it to the texture
         int _pos = 0;
         pTheora->DecompressFrame(pBits, 0, _pos);
         CHK_GL(glUnmapBuffer(GL_PIXEL_UNPACK_BUFFER));
-        CHK_GL(glTexSubImage2D(desc, 0, 0, 0, _w, _h, GL_BGRA, GL_UNSIGNED_BYTE, nullptr));
+        CHK_GL(glTexSubImage2D(desc, 0, 0, 0, _w, _h, format, GL_UNSIGNED_BYTE, nullptr));
 
         // Unmap the buffer to restore normal texture functionality
         glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
@@ -229,7 +240,12 @@ void CTexture::Load()
             glBindTexture(GL_TEXTURE_2D, pTexture);
             CHK_GL(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, 0));
             CHK_GL(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0));
-            CHK_GL(glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, _w, _h, 0, GL_BGRA, GL_UNSIGNED_BYTE, nullptr));
+#ifdef XR_PLATFORM_ANDROID
+            // Theora produces BGRA. Swap channels when sampling instead of copying each frame.
+            CHK_GL(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_R, GL_BLUE));
+            CHK_GL(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_B, GL_RED));
+#endif
+            CHK_GL(glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, _w, _h, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr));
 
             pSurface = pTexture;
             desc = GL_TEXTURE_2D;
@@ -369,7 +385,7 @@ void CTexture::desc_update()
     desc_cache = pSurface;
     if (pSurface && (GL_TEXTURE_2D == desc || GL_TEXTURE_2D_MULTISAMPLE == desc))
     {
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
         m_width = m_loaded_width;
         m_height = m_loaded_height;
 #else

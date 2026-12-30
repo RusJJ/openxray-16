@@ -225,6 +225,7 @@ void xrCore::Initialize(pcstr _ApplicationName, pcstr commandLine, bool init_fs,
             else
                 base_path = SDL_GetPrefPath("GSC Game World", "S.T.A.L.K.E.R. - Call of Pripyat");
         }
+        CHECK_OR_EXIT(base_path, "Cannot determine application directory");
         SDL_strlcpy(ApplicationPath, base_path, sizeof(ApplicationPath));
         SDL_free(base_path);
 #else
@@ -261,7 +262,8 @@ void xrCore::Initialize(pcstr _ApplicationName, pcstr commandLine, bool init_fs,
         struct passwd *pw = getpwuid(uid);
         if (pw)
         {
-            strncpy(UserName, pw->pw_gecos, sizeof(UserName) - 1);
+            if (pw->pw_gecos)
+                strncpy(UserName, pw->pw_gecos, sizeof(UserName) - 1);
             if (UserName[0] == '\0')
                 strncpy(UserName, pw->pw_name, sizeof(UserName) - 1);
         }
@@ -410,10 +412,5 @@ void SDLLogOutput(void* /*userdata*/, int category, SDL_LogPriority priority, co
     default:                            mark = ' '; type = "unknown"; break;
     }
 
-    static constexpr pcstr format = "%c [sdl][%s][%s]: %s";
-    const size_t size = sizeof(mark) + sizeof(from) + sizeof(type) + sizeof(format) + sizeof(message);
-    pstr buf = (pstr)xr_alloca(size);
-
-    xr_sprintf(buf, size, format, mark, from, type, message);
-    Log(buf);
+    Msg("%c [sdl][%s][%s]: %s", mark, from, type, message);
 }

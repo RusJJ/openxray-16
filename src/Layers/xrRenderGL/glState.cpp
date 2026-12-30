@@ -39,7 +39,7 @@ glState* glState::Create()
     return xr_new<glState>();
 }
 
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
 namespace
 {
 GLuint boundSamplers[CTexture::mtMaxCombinedShaderTextures]{};
@@ -54,7 +54,7 @@ void glState::Apply()
     {
         if (m_samplerArray[stage])
         {
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
             if (boundSamplers[stage] != m_samplerArray[stage])
             {
                 boundSamplers[stage] = m_samplerArray[stage];
@@ -68,7 +68,7 @@ void glState::Apply()
             {
                 CHK_GL(glSamplerParameterf(m_samplerArray[stage], GL_TEXTURE_MIN_LOD, 0.f));
                 CHK_GL(glSamplerParameterf(m_samplerArray[stage], GL_TEXTURE_MAX_LOD, FLT_MAX));
-#ifndef XR_PLATFORM_WEB
+#ifndef XR_OPENGL_ES
                 CHK_GL(glSamplerParameterf(m_samplerArray[stage], GL_TEXTURE_LOD_BIAS, ps_r__tf_Mipbias));
 #endif
             }
@@ -121,6 +121,11 @@ void glState::Apply()
 
 void glState::Release()
 {
+#ifdef XR_OPENGL_ES
+    for (size_t stage = 0; stage < std::size(boundSamplers); ++stage)
+        if (boundSamplers[stage] == m_samplerArray[stage])
+            boundSamplers[stage] = 0;
+#endif
     // Delete any generated samplers in the array
     CHK_GL(glDeleteSamplers(CTexture::mtMaxCombinedShaderTextures, m_samplerArray));
 
@@ -259,7 +264,17 @@ void glState::UpdateSamplerState(u32 stage, u32 name, u32 value)
         break;
     case D3DSAMP_BORDERCOLOR: /* D3DCOLOR */
     {
-#ifndef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
+#ifdef XR_PLATFORM_ANDROID
+        if (HW.BorderClamp)
+#else
+        if (GLAD_GL_ES_VERSION_3_2)
+#endif
+        {
+            const Fcolor color = Fcolor().set(value);
+            CHK_GL(glSamplerParameterfv(m_samplerArray[stage], GL_TEXTURE_BORDER_COLOR, &color.r));
+        }
+#else
         GLuint color[] = {color_get_R(value), color_get_G(value), color_get_B(value), color_get_A(value)};
         CHK_GL(glSamplerParameterIuiv(m_samplerArray[stage], GL_TEXTURE_BORDER_COLOR, color));
 #endif
@@ -278,16 +293,26 @@ void glState::UpdateSamplerState(u32 stage, u32 name, u32 value)
             value, currentFilter, true)));
         break;
     case D3DSAMP_MIPMAPLODBIAS: /* float Mipmap LOD bias */
-#ifndef XR_PLATFORM_WEB
+#ifndef XR_OPENGL_ES
         CHK_GL(glSamplerParameterf(m_samplerArray[stage], GL_TEXTURE_LOD_BIAS, value));
 #endif
         break;
     case D3DSAMP_MAXMIPLEVEL: /* DWORD 0..(n-1) LOD index of largest map to use (0 == largest) */
+#ifdef XR_OPENGL_ES
+        CHK_GL(glSamplerParameterf(m_samplerArray[stage], GL_TEXTURE_MIN_LOD, float(value)));
+#else
         CHK_GL(glSamplerParameteri(m_samplerArray[stage], GL_TEXTURE_MAX_LEVEL, value));
+#endif
         break;
     case D3DSAMP_MAXANISOTROPY: /* DWORD maximum anisotropy */
+#ifdef XR_PLATFORM_ANDROID
+        if (HW.MaxAnisotropy > 1)
+            CHK_GL(glSamplerParameteri(m_samplerArray[stage], GL_TEXTURE_MAX_ANISOTROPY_EXT,
+                std::clamp<GLint>(value, 1, HW.MaxAnisotropy)));
+#else
         if (GLAD_GL_ARB_texture_filter_anisotropic || GLAD_GL_EXT_texture_filter_anisotropic)
             CHK_GL(glSamplerParameteri(m_samplerArray[stage], GL_TEXTURE_MAX_ANISOTROPY, value));
+#endif
         break;
     case XRDX11SAMP_COMPARISONFILTER:
         CHK_GL(glSamplerParameteri(m_samplerArray[stage], GL_TEXTURE_COMPARE_MODE, value ? (GLint)

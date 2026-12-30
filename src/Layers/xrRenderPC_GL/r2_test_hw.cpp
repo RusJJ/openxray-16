@@ -38,7 +38,7 @@ BOOL xrRender_test_hw()
 {
     ZoneScoped;
 
-#ifdef XR_PLATFORM_WEB
+#if defined(XR_PLATFORM_WEB) || defined(XR_PLATFORM_ANDROID)
     return TRUE;
 #endif
 

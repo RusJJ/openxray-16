@@ -101,6 +101,10 @@ void CDetailManager::hw_Render_dump(CBackend& cmd_list, const Fvector4& consts, 
     u32 iOffset = 0;
 
     vis_list& list = m_visibles [var_id];
+#ifdef XR_OPENGL_ES
+    static thread_local xr_vector<Fvector4> rows;
+    rows.resize(hw_BatchSize * 4);
+#endif
 
     const auto& desc = g_pGamePersistent->Environment().CurrentEnv;
     Fvector c_sun, c_ambient, c_hemi;
@@ -165,15 +169,25 @@ void CDetailManager::hw_Render_dump(CBackend& cmd_list, const Fvector4& consts, 
                         // Build matrix ( 3x4 matrix, last row - color )
                         float scale = instance->scale_calculated;
                         Fmatrix& M = instance->mRotY;
+#ifdef XR_OPENGL_ES
+                        rows[base].set(M._11 * scale, M._21 * scale, M._31 * scale, M._41);
+                        rows[base + 1].set(M._12 * scale, M._22 * scale, M._32 * scale, M._42);
+                        rows[base + 2].set(M._13 * scale, M._23 * scale, M._33 * scale, M._43);
+#else
                         cmd_list.set_ca(&*constArray, base + 0, M._11 * scale, M._21 * scale, M._31 * scale, M._41);
                         cmd_list.set_ca(&*constArray, base + 1, M._12 * scale, M._22 * scale, M._32 * scale, M._42);
                         cmd_list.set_ca(&*constArray, base + 2, M._13 * scale, M._23 * scale, M._33 * scale, M._43);
+#endif
 
                         // Build color
                         // R2 only needs hemisphere
                         float h = instance->c_hemi;
                         float s = instance->c_sun;
+#ifdef XR_OPENGL_ES
+                        rows[base + 3].set(s, s, s, h);
+#else
                         cmd_list.set_ca(&*constArray, base + 3, s, s, s, h);
+#endif
                         dwBatch ++;
                         if (dwBatch == hw_BatchSize)
                         {
@@ -183,6 +197,9 @@ void CDetailManager::hw_Render_dump(CBackend& cmd_list, const Fvector4& consts, 
                             u32 dwCNT_prims = dwBatch * Object.number_indices / 3;
                             //RCache.get_ConstantCache_Vertex().b_dirty				=	TRUE;
                             //RCache.get_ConstantCache_Vertex().get_array_f().dirty	(c_base,c_base+dwBatch*4);
+#ifdef XR_OPENGL_ES
+                            cmd_list.set_ca(&*constArray, 0, rows.data(), dwBatch * 4);
+#endif
                             cmd_list.Render(D3DPT_TRIANGLELIST, vOffset, 0, dwCNT_verts, iOffset, dwCNT_prims);
                             cmd_list.stat.r.s_details.add(dwCNT_verts);
 
@@ -209,6 +226,9 @@ void CDetailManager::hw_Render_dump(CBackend& cmd_list, const Fvector4& consts, 
                     u32 dwCNT_prims = dwBatch * Object.number_indices / 3;
                     //RCache.get_ConstantCache_Vertex().b_dirty				=	TRUE;
                     //RCache.get_ConstantCache_Vertex().get_array_f().dirty	(c_base,c_base+dwBatch*4);
+#ifdef XR_OPENGL_ES
+                    cmd_list.set_ca(&*constArray, 0, rows.data(), dwBatch * 4);
+#endif
                     cmd_list.Render(D3DPT_TRIANGLELIST, vOffset, 0, dwCNT_verts, iOffset, dwCNT_prims);
                     cmd_list.stat.r.s_details.add(dwCNT_verts);
                 }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="launcher_card_padding">12dp</dimen>
+    <style name="LauncherHeroTitle">
+        <item name="android:layout_gravity">top</item>
+        <item name="android:paddingTop">18dp</item>
+        <item name="android:paddingBottom">10dp</item>
+    </style>
+</resources>

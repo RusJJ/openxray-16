@@ -5,7 +5,7 @@
 
 namespace xray::render::RENDER_NAMESPACE
 {
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
 enum
 {
     LOCKFLAGS_FLUSH  = GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_BUFFER_BIT,
@@ -37,7 +37,12 @@ u32 GetDeclLength(const VertexElement* decl)
 static HRESULT CreateBuffer(GLuint* pBuffer, const void* pData, u32 dataSize, bool bDynamic, bool bIndexBuffer)
 {
     const GLenum usage = bDynamic ? GL_DYNAMIC_DRAW : GL_STATIC_DRAW;
+#ifdef XR_PLATFORM_ANDROID
+    // Binding an element buffer would change the current VAO behind the renderer's cache.
+    const GLenum target = bIndexBuffer ? GL_COPY_WRITE_BUFFER : GL_ARRAY_BUFFER;
+#else
     const GLenum target = bIndexBuffer ? GL_ELEMENT_ARRAY_BUFFER : GL_ARRAY_BUFFER;
+#endif
 
     glGenBuffers(1, pBuffer);
 #ifdef XR_PLATFORM_WEB
@@ -183,7 +188,7 @@ void ConvertVertexDeclaration(const VertexElement* dxdecl, SDeclaration* decl)
     [](GLuint location, GLint size, GLenum type, GLboolean normalized, GLuint offset, GLuint stream)
     {
         CHK_GL(glEnableVertexAttribArray(location));
-        if (GLAD_GL_ARB_vertex_attrib_binding)
+        if (GLAD_GL_ARB_vertex_attrib_binding || GLAD_GL_ES_VERSION_3_1)
         {
             CHK_GL(glVertexAttribFormat(location, size, type, normalized, offset));
             CHK_GL(glVertexAttribBinding(location, stream));
@@ -464,7 +469,7 @@ size_t IndexStagingBuffer::GetVideoMemoryUsage() const
         return 0;
 
     GLint bufferSize;
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
     glBindBuffer(GL_COPY_READ_BUFFER, m_DeviceBuffer);
     CHK_GL(glGetBufferParameteriv(GL_COPY_READ_BUFFER, GL_BUFFER_SIZE, &bufferSize));
 #else
@@ -584,7 +589,7 @@ void IndexStreamBuffer::Destroy()
     m_DeviceBuffer = 0;
 }
 
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
 constexpr GLenum INDEX_UPLOAD_TARGET = GL_COPY_WRITE_BUFFER;
 #else
 constexpr GLenum INDEX_UPLOAD_TARGET = GL_ELEMENT_ARRAY_BUFFER;

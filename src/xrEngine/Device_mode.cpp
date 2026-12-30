@@ -110,6 +110,7 @@ void CRenderDevice::UpdateWindowProps()
 {
     ZoneScoped;
 
+#ifndef XR_PLATFORM_ANDROID
     const bool windowed = psDeviceMode.WindowStyle != rsFullscreen;
     SelectResolution(windowed);
 
@@ -156,13 +157,26 @@ void CRenderDevice::UpdateWindowProps()
         SDL_SetWindowDisplayMode(m_sdlWnd, &mode);
     }
 
+#endif
     SDL_PumpEvents();
     UpdateWindowRects();
+
+#ifdef XR_PLATFORM_ANDROID
+    // Android owns the fullscreen surface, including its size.
+    int width = 0, height = 0;
+    SDL_GL_GetDrawableSize(m_sdlWnd, &width, &height);
+    if (width <= 0 || height <= 0)
+        return;
+
+    dwWidth = psDeviceMode.Width = width;
+    dwHeight = psDeviceMode.Height = height;
+#endif
 
     ImGuiIO& io = ImGui::GetIO();
 
     io.DisplaySize = { static_cast<float>(psDeviceMode.Width), static_cast<float>(psDeviceMode.Height) };
-    io.DisplayFramebufferScale = ImVec2{ float(dwWidth / m_rcWindowClient.w), float(dwHeight / m_rcWindowClient.h) };
+    if (m_rcWindowClient.w > 0 && m_rcWindowClient.h > 0)
+        io.DisplayFramebufferScale = { float(dwWidth) / m_rcWindowClient.w, float(dwHeight) / m_rcWindowClient.h };
 }
 
 void CRenderDevice::UpdateWindowRects()

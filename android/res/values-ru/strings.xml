@@ -1,0 +1,33 @@
+<resources>
+    <string name="launcher_game_folder">Файлы игры</string>
+    <string name="launcher_startup">При запуске</string>
+    <string name="launcher_choose_folder">Выбрать папку</string>
+    <string name="launcher_reset_folder">Папка OpenXR16</string>
+    <string name="launcher_play">Играть</string>
+    <string name="launcher_share_log">Поделиться логом</string>
+    <string name="launcher_game_memory">Android завершил игру из-за нехватки оперативной памяти.</string>
+    <string name="launcher_game_anr">Android завершил игру, так как она перестала отвечать.</string>
+    <string name="launcher_game_crashed">Игра завершилась с ошибкой.</string>
+    <string name="launcher_allow_storage">Разрешить доступ</string>
+    <string name="launcher_skip_intro">Пропускать видеоролики</string>
+    <string name="launcher_storage_title">Доступ к файлам</string>
+    <string name="launcher_storage_all_files">Чтобы играть из общей папки, разрешите доступ ко всем файлам в настройках Android. Для папки приложения разрешение не нужно.</string>
+    <string name="launcher_storage_legacy">Чтобы играть из общей папки, разрешите доступ к файлам. Для папки приложения разрешение не нужно.</string>
+    <string name="launcher_continue">Продолжить</string>
+    <string name="launcher_storage_required">Для общей папки нужен доступ к памяти.</string>
+    <string name="launcher_storage_settings_missing">Не удалось открыть настройки доступа к файлам.</string>
+    <string name="launcher_storage_locations">Накопители</string>
+    <string name="launcher_internal_storage">Внутренняя память</string>
+    <string name="launcher_folder_back">← Назад</string>
+    <string name="launcher_use_folder">Использовать</string>
+    <string name="launcher_folder_unavailable">Папка недоступна. Подключите накопитель или выберите другую папку.</string>
+    <string name="launcher_no_folder">Нет доступных папок</string>
+    <string name="launcher_folder_read_only">Выберите папку, в которую игра сможет записывать сохранения.</string>
+    <string name="launcher_ready">Файлы готовы</string>
+    <string name="launcher_not_ready">Проверьте файлы</string>
+    <string name="picker_empty">Нет подпапок</string>
+    <string name="launcher_sound">Звук</string>
+    <string name="launcher_app_folder">Папка приложения</string>
+    <string name="launcher_missing">Выберите папку с Тенью Чернобыля или Зовом Припяти.</string>
+    <string name="launcher_preparing">Подготовка игры...</string>
+</resources>

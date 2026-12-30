@@ -1,0 +1,33 @@
+<resources>
+    <string name="launcher_game_folder">遊戲檔案</string>
+    <string name="launcher_startup">啟動</string>
+    <string name="launcher_choose_folder">選擇資料夾</string>
+    <string name="launcher_reset_folder">使用 OpenXR16 資料夾</string>
+    <string name="launcher_play">開始遊戲</string>
+    <string name="launcher_share_log">分享遊戲記錄</string>
+    <string name="launcher_game_memory">Android 因記憶體不足關閉了遊戲。</string>
+    <string name="launcher_game_anr">遊戲沒有回應，Android 已關閉遊戲。</string>
+    <string name="launcher_game_crashed">遊戲上次當機了。</string>
+    <string name="launcher_allow_storage">允許存取儲存空間</string>
+    <string name="launcher_skip_intro">略過開場影片</string>
+    <string name="launcher_storage_title">儲存空間存取權</string>
+    <string name="launcher_storage_all_files">如要從共用資料夾載入原版 PC 遊戲檔案，請在 Android 設定中允許存取所有檔案。使用應用程式資料夾不需要這項權限。</string>
+    <string name="launcher_storage_legacy">如要從共用資料夾載入原版 PC 遊戲檔案，請允許存取儲存空間。使用應用程式資料夾不需要這項權限。</string>
+    <string name="launcher_continue">繼續</string>
+    <string name="launcher_storage_required">請允許存取儲存空間以使用共用資料夾。</string>
+    <string name="launcher_storage_settings_missing">Android 無法開啟儲存空間權限設定。</string>
+    <string name="launcher_storage_locations">儲存位置</string>
+    <string name="launcher_internal_storage">內部儲存空間</string>
+    <string name="launcher_folder_back">← 返回</string>
+    <string name="launcher_use_folder">使用此資料夾</string>
+    <string name="launcher_folder_unavailable">資料夾無法使用。請重新連接儲存裝置或選擇其他資料夾。</string>
+    <string name="launcher_no_folder">沒有可用的資料夾</string>
+    <string name="launcher_folder_read_only">請選擇可寫入的資料夾以儲存遊戲進度。</string>
+    <string name="launcher_ready">檔案已就緒</string>
+    <string name="launcher_not_ready">檔案尚未就緒</string>
+    <string name="picker_empty">沒有子資料夾</string>
+    <string name="launcher_sound">音效</string>
+    <string name="launcher_app_folder">應用程式資料夾</string>
+    <string name="launcher_missing">請選擇車諾比之影或普里皮亞季的呼喚安裝資料夾。</string>
+    <string name="launcher_preparing">正在準備遊戲...</string>
+</resources>

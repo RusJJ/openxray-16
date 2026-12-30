@@ -10,7 +10,11 @@ namespace
 {
 u32 GetGpuNum()
 {
+#ifdef XR_PLATFORM_ANDROID
+    return 1;
+#else
     return 2;
+#endif
 }
 }
 

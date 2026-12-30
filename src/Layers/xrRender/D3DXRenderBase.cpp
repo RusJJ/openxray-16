@@ -207,6 +207,10 @@ void D3DXRenderBase::Create(SDL_Window* hWnd, u32& dwWidth, u32& dwHeight, float
 #endif
 
     HW.CreateDevice(hWnd);
+#if defined(XR_PLATFORM_ANDROID) && defined(USE_OGL)
+    if (!HW.pFB)
+        throw std::runtime_error("Could not initialize the OpenGL ES device");
+#endif
 
     std::tie(dwWidth, dwHeight) = HW.GetSurfaceSize();
 

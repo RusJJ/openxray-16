@@ -1,0 +1,33 @@
+<resources>
+    <string name="launcher_game_folder">Archivos del juego</string>
+    <string name="launcher_startup">Inicio</string>
+    <string name="launcher_choose_folder">Elegir carpeta</string>
+    <string name="launcher_reset_folder">Usar OpenXR16</string>
+    <string name="launcher_play">Jugar</string>
+    <string name="launcher_share_log">Compartir registro</string>
+    <string name="launcher_game_memory">Android cerró el juego por falta de memoria.</string>
+    <string name="launcher_game_anr">Android cerró el juego porque no respondía.</string>
+    <string name="launcher_game_crashed">El juego se cerró por un error.</string>
+    <string name="launcher_allow_storage">Permitir acceso</string>
+    <string name="launcher_skip_intro">Omitir vídeos de inicio</string>
+    <string name="launcher_storage_title">Acceso al almacenamiento</string>
+    <string name="launcher_storage_all_files">Para cargar los archivos originales de PC desde una carpeta compartida, permite el acceso a todos los archivos en los ajustes de Android. La carpeta de la aplicación no requiere este permiso.</string>
+    <string name="launcher_storage_legacy">Permite el acceso al almacenamiento para cargar los archivos originales de PC desde una carpeta compartida. La carpeta de la aplicación no requiere este permiso.</string>
+    <string name="launcher_continue">Continuar</string>
+    <string name="launcher_storage_required">Permite el acceso al almacenamiento para usar una carpeta compartida.</string>
+    <string name="launcher_storage_settings_missing">Android no pudo abrir los ajustes de permisos de almacenamiento.</string>
+    <string name="launcher_storage_locations">Almacenamiento</string>
+    <string name="launcher_internal_storage">Almacenamiento interno</string>
+    <string name="launcher_folder_back">← Atrás</string>
+    <string name="launcher_use_folder">Usar carpeta</string>
+    <string name="launcher_folder_unavailable">Carpeta no disponible. Vuelve a conectar la unidad o elige otra carpeta.</string>
+    <string name="launcher_no_folder">No hay carpetas disponibles</string>
+    <string name="launcher_folder_read_only">Elige una carpeta con permiso de escritura para guardar tu progreso.</string>
+    <string name="launcher_ready">Archivos listos</string>
+    <string name="launcher_not_ready">Revisa los archivos</string>
+    <string name="picker_empty">Sin subcarpetas</string>
+    <string name="launcher_sound">Sonido</string>
+    <string name="launcher_app_folder">Carpeta de la aplicación</string>
+    <string name="launcher_missing">Elige una instalación de Shadow of Chernobyl o Call of Pripyat.</string>
+    <string name="launcher_preparing">Preparando el juego...</string>
+</resources>

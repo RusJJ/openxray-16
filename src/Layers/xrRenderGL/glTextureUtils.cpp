@@ -30,9 +30,15 @@ TextureFormatPairs TextureFormatList[] =
     //D3DFMT_A2B10G10R10 DXGI_FORMAT_R10G10B10A2
     {D3DFMT_A8B8G8R8, GL_RGBA8},
     //D3DFMT_X8B8G8R8 Not available
+#ifdef XR_OPENGL_ES
+    {D3DFMT_G16R16, GL_RG16F},
+    {D3DFMT_V16U16, GL_RG16F},
+    {D3DFMT_A16B16G16R16, GL_RGBA16F},
+#else
     {D3DFMT_G16R16, GL_RG16},
-    //D3DFMT_A2R10G10B10 Not available
+    {D3DFMT_V16U16, GL_RG16},
     {D3DFMT_A16B16G16R16, GL_RGBA16},
+#endif
     //D3DFMT_A8P8 Not available
     //D3DFMT_P8 Not available
     {D3DFMT_L8, GL_R8}, // Note: Use .r swizzle in shader to duplicate red to other components to get D3D9 behavior.
@@ -42,7 +48,6 @@ TextureFormatPairs TextureFormatList[] =
     //D3DFMT_L6V5U5 Not available
     //D3DFMT_X8L8V8U8 Not available
     {D3DFMT_Q8W8V8U8, GL_RGBA8},
-    {D3DFMT_V16U16, GL_RG16},
     //D3DFMT_W11V11U10 Not available
     //D3DFMT_A2W10V10U10 Not available
     //D3DFMT_UYVY Not available
@@ -99,8 +104,63 @@ TextureFormatPairs TextureFormatList[] =
     //D3DDECLTYPE_FLOAT16_4 GL_RGBA16
 };
 
+#ifdef XR_PLATFORM_ANDROID
+static GLenum redFormat, rgFormat, floatFormat;
+
+bool CheckRenderTargets()
+{
+    GLuint fb, textures[4];
+    glGenFramebuffers(1, &fb);
+    glBindFramebuffer(GL_FRAMEBUFFER, fb);
+    glGenTextures(4, textures);
+    const auto attach = [&](u32 index, GLenum attachment, GLenum format)
+    {
+        glBindTexture(GL_TEXTURE_2D, textures[index]);
+        glTexStorage2D(GL_TEXTURE_2D, 1, format, 4, 4);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, attachment, GL_TEXTURE_2D, textures[index], 0);
+    };
+
+    constexpr GLenum buffers[] = { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1, GL_COLOR_ATTACHMENT2 };
+    attach(0, buffers[0], GL_RGBA16F);
+    attach(1, buffers[1], GL_RGBA16F);
+    attach(2, buffers[2], GL_RGBA8);
+    attach(3, GL_DEPTH_STENCIL_ATTACHMENT, GL_DEPTH24_STENCIL8);
+    glDrawBuffers(3, buffers);
+    const GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
+    glDeleteTextures(4, textures);
+    glDrawBuffers(1, buffers);
+
+    const auto supported = [&](GLenum format)
+    {
+        glGenTextures(1, textures);
+        attach(0, buffers[0], format);
+        const bool complete = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
+        glDeleteTextures(1, textures);
+        return complete;
+    };
+    redFormat = supported(GL_R16F) ? GL_R16F : GL_RGBA16F;
+    rgFormat = supported(GL_RG16F) ? GL_RG16F : GL_RGBA16F;
+    floatFormat = supported(GL_R32F) ? GL_R32F : redFormat;
+    glDeleteFramebuffers(1, &fb);
+    Msg("* GLES framebuffer: 0x%x, R16F/RG16F/R32F targets: 0x%x/0x%x/0x%x",
+        status, redFormat, rgFormat, floatFormat);
+    return status == GL_FRAMEBUFFER_COMPLETE;
+}
+#endif
+
 GLenum ConvertTextureFormat(D3DFORMAT dx9FMT)
 {
+#ifdef XR_PLATFORM_ANDROID
+    switch (dx9FMT)
+    {
+    case D3DFMT_R16F: return redFormat;
+    case D3DFMT_R32F: return floatFormat;
+    case D3DFMT_G16R16:
+    case D3DFMT_V16U16:
+    case D3DFMT_G16R16F: return rgFormat;
+    default: break;
+    }
+#endif
 	for (const auto& textureFormat : TextureFormatList)
 	{
 		if (textureFormat.m_dx9FMT == dx9FMT)

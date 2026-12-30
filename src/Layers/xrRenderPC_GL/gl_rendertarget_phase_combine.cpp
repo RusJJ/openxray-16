@@ -46,10 +46,16 @@ void CRenderTarget::phase_combine()
 
     // low/hi RTs
     {
-        // Clear to zero
+#ifdef XR_PLATFORM_ANDROID
+        u_setrt(RCache, rt_Generic_0_r, rt_Generic_1_r, nullptr, rt_MSAADepth);
+        RCache.set_ColorWriteEnable();
+        glClearColor(0, 0, 0, 0);
+        CHK_GL(glClear(GL_COLOR_BUFFER_BIT));
+#else
         RCache.ClearRT(rt_Generic_0_r, {});
         RCache.ClearRT(rt_Generic_1_r, {});
         u_setrt(RCache, rt_Generic_0_r, rt_Generic_1_r, nullptr, rt_MSAADepth);
+#endif
     }
     RCache.set_CullMode(CULL_NONE);
     RCache.set_Stencil(FALSE);
@@ -219,7 +225,7 @@ void CRenderTarget::phase_combine()
     // Forward rendering
     {
         PIX_EVENT(Forward_rendering);
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
         rt_Generic_0_r->copy_into(*rt_Forward);
         u_setrt(RCache, rt_Forward, nullptr, nullptr, rt_MSAADepth);
 #else
@@ -233,7 +239,7 @@ void CRenderTarget::phase_combine()
         RImplementation.render_forward();
         if (g_pGamePersistent)
             g_pGamePersistent->OnRenderPPUI_main(); // PP-UI
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
         rt_Forward->copy_into(*rt_Generic_0_r);
 #endif
     }

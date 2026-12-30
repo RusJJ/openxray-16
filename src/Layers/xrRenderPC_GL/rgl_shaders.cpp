@@ -1,5 +1,5 @@
 #include "stdafx.h"
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
 #include "rgl_essl_web.h"
 #endif
 #include "r2.h"
@@ -227,10 +227,8 @@ HRESULT CRender::shader_compile(pcstr name, IReader* fs, pcstr pFunctionName,
         sh_name.append(option);
     };
 
-#ifdef XR_PLATFORM_WEB
-    options.add("#version 300 es");
-#else
-    options.add("#version 410");
+    options.add(XR_GLSL_VERSION);
+#ifndef XR_OPENGL_ES
     options.add("#extension GL_ARB_separate_shader_objects : enable");
 #endif
 
@@ -559,7 +557,7 @@ HRESULT CRender::shader_compile(pcstr name, IReader* fs, pcstr pFunctionName,
         sources.compile(fs, options);
 
         // Compile the shader from sources
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
         std::string joined;
         for (size_t i = 0; i < sources.length(); ++i)
             joined += sources.get()[i];

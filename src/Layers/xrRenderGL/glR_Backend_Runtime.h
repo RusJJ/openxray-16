@@ -52,6 +52,12 @@ IC void CBackend::set_ZB(GLuint ZB)
 
 IC void CBackend::ClearRT(GLuint rt, const Fcolor& color)
 {
+#ifdef XR_PLATFORM_ANDROID
+    const GLint index = pRT[1] == rt ? 1 : pRT[2] == rt ? 2 : 0;
+    set_RT(rt, index);
+    set_ColorWriteEnable();
+    CHK_GL(glClearBufferfv(GL_COLOR, index, &color.r));
+#else
     // TODO: OGL: Implement support for multi-sampled render targets
     CHK_GL(glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, rt, 0));
 
@@ -62,6 +68,7 @@ IC void CBackend::ClearRT(GLuint rt, const Fcolor& color)
     glClearColor(color.r, color.g, color.b, color.a);
 
     CHK_GL(glClear(GL_COLOR_BUFFER_BIT));
+#endif
 }
 
 IC void CBackend::ClearZB(GLuint zb, float depth)
@@ -100,8 +107,12 @@ IC void CBackend::ClearZB(GLuint zb, float depth, u8 stencil)
 
 IC bool CBackend::ClearRTRect(GLuint rt, const Fcolor& color, size_t numRects, const Irect* rects)
 {
+#ifdef XR_PLATFORM_ANDROID
+    set_RT(rt, 0);
+#else
     // TODO: OGL: Implement support for multi-sampled render targets
     CHK_GL(glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, rt, 0));
+#endif
 
     CHK_GL(glEnable(GL_SCISSOR_TEST));
 
@@ -116,7 +127,7 @@ IC bool CBackend::ClearRTRect(GLuint rt, const Fcolor& color, size_t numRects, c
 
         // Clear the color buffer without affecting the global state
         glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
         colorwrite_mask = u32(-1);
 #endif
         glClearColor(color.r, color.g, color.b, color.a);
@@ -187,6 +198,9 @@ ICF void CBackend::set_Format(SDeclaration* _decl)
         vb = 0;
 #else
         CHK_GL(glBindVertexArray(_decl->dcl));
+#ifdef XR_PLATFORM_ANDROID
+        vb = 0;
+#endif
 #endif
 
         // Clear cached index buffer
@@ -283,7 +297,7 @@ ICF void CBackend::set_Vertices(GLuint _vb, u32 _vb_stride)
         vb = _vb;
         vb_stride = _vb_stride;
 
-        if (GLAD_GL_ARB_vertex_attrib_binding)
+        if (GLAD_GL_ARB_vertex_attrib_binding || GLAD_GL_ES_VERSION_3_1)
         {
             CHK_GL(glBindVertexBuffer(0, vb, 0, vb_stride));
         }
@@ -421,6 +435,28 @@ ICF void CBackend::Render(D3DPRIMITIVETYPE T, u32 baseV, u32 startV, u32 countV,
     constants.flush();
 #ifdef XR_PLATFORM_WEB
     DrawIndexedBaseVertex(Topology, iIndexCount, startI, baseV);
+#elif defined(XR_PLATFORM_ANDROID)
+    const auto indices = reinterpret_cast<const void*>(startI * sizeof(GLushort));
+    if (HW.DrawElementsBaseVertex)
+        CHK_GL(HW.DrawElementsBaseVertex(Topology, iIndexCount, GL_UNSIGNED_SHORT, indices, baseV));
+    else
+    {
+        const auto setOffset = [&](u32 offset)
+        {
+            if (GLAD_GL_ES_VERSION_3_1)
+                CHK_GL(glBindVertexBuffer(0, vb, offset, vb_stride));
+            else
+            {
+                CHK_GL(glBindBuffer(GL_ARRAY_BUFFER, vb));
+                SetGLVertexPointer(decl, offset);
+            }
+        };
+        if (baseV)
+            setOffset(baseV * vb_stride);
+        CHK_GL(glDrawElements(Topology, iIndexCount, GL_UNSIGNED_SHORT, indices));
+        if (baseV)
+            setOffset(0);
+    }
 #else
     CHK_GL(glDrawElementsBaseVertex(Topology, iIndexCount, GL_UNSIGNED_SHORT, (void*)(startI * sizeof(GLushort)), baseV));
 #endif
@@ -632,7 +668,7 @@ ICF void CBackend::set_FillMode(u32 _mode)
     if (fill_mode != _mode)
     {
         fill_mode = _mode;
-#ifndef XR_PLATFORM_WEB // wireframe is a debug feature; GLES has no glPolygonMode
+#ifndef XR_OPENGL_ES // wireframe is a debug feature; GLES has no glPolygonMode
         glPolygonMode(GL_FRONT_AND_BACK, glStateUtils::ConvertFillMode(_mode));
 #endif
     }
@@ -695,7 +731,7 @@ void CBackend::set_pass_targets(const ref_rt& _1, const ref_rt& _2, const ref_rt
     set_RT(_3 ? _3->pRT : 0, 2);
     set_ZB(zb ? zb->pZRT : 0);
 
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
     VERIFY(glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE);
 #else
     [[maybe_unused]] GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);

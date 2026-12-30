@@ -5,6 +5,7 @@
 #pragma hdrstop
 
 #include "glHW.h"
+#include "glTextureUtils.h"
 #include "xrEngine/XR_IOConsole.h"
 
 namespace xray::render::RENDER_NAMESPACE
@@ -128,6 +129,13 @@ void CHW::CreateDevice(SDL_Window* hWnd)
     Msg("* WebGL base vertex draws: %s", BaseVertexDrawSupported ? "extension" : "attribute re-pointing");
 #else
     m_context = SDL_GL_CreateContext(m_window);
+#ifdef XR_PLATFORM_ANDROID
+    for (int minor = 1; !m_context && minor >= 0; --minor)
+    {
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, minor);
+        m_context = SDL_GL_CreateContext(m_window);
+    }
+#endif
     if (m_context == nullptr)
     {
         Log("! OpenGL: could not create drawing context:", SDL_GetError());
@@ -137,14 +145,27 @@ void CHW::CreateDevice(SDL_Window* hWnd)
     if (MakeContextCurrent(IRender::PrimaryContext) != 0)
     {
         Log("! OpenGL: could not make context current:", SDL_GetError());
+        SDL_GL_DeleteContext(m_context);
+        m_context = nullptr;
         return;
     }
 
+#ifdef XR_PLATFORM_ANDROID
+    const int version = gladLoadGLES2(reinterpret_cast<GLADloadfunc>(SDL_GL_GetProcAddress));
+    if (!version || !GLAD_GL_ES_VERSION_3_0)
+    {
+        Log("! Unsupported OpenGL ES version");
+        SDL_GL_DeleteContext(m_context);
+        m_context = nullptr;
+        return;
+    }
+#else
     int version;
     {
         ZoneScopedN("gladLoadGL");
         version = gladLoadGL(reinterpret_cast<GLADloadfunc>(SDL_GL_GetProcAddress));
     }
+#endif
 #endif
     if (version == 0)
     {
@@ -180,12 +201,27 @@ void CHW::CreateDevice(SDL_Window* hWnd)
     Msg("* GPU OpenGL shading language version: %s", ShadingVersion);
     Msg("* GPU OpenGL VTF units: [%d] CTI units: [%d]", iMaxVTFUnits, iMaxCTIUnits);
 
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
     TextureUploadUnit = u32(iMaxCTIUnits) - 1;
-    R_ASSERT2(TextureUploadUnit >= CTexture::rstVertex + CTexture::mtMaxVertexShaderTextures,
+    R_ASSERT2(TextureUploadUnit >= u32(CTexture::rstVertex) + CTexture::mtMaxVertexShaderTextures,
         "too few texture units for a dedicated upload unit");
 #endif
 
+#ifdef XR_PLATFORM_ANDROID
+    DrawElementsBaseVertex = GLAD_GL_ES_VERSION_3_2 ? glDrawElementsBaseVertex : nullptr;
+    if (!DrawElementsBaseVertex && GLAD_GL_OES_draw_elements_base_vertex)
+        DrawElementsBaseVertex = glDrawElementsBaseVertexOES;
+    if (!DrawElementsBaseVertex && GLAD_GL_EXT_draw_elements_base_vertex)
+        DrawElementsBaseVertex = glDrawElementsBaseVertexEXT;
+    BorderClamp = GLAD_GL_ES_VERSION_3_2 || GLAD_GL_EXT_texture_border_clamp || GLAD_GL_OES_texture_border_clamp;
+    Dxt1 = GLAD_GL_EXT_texture_compression_s3tc || GLAD_GL_EXT_texture_compression_dxt1;
+    Dxt3 = GLAD_GL_EXT_texture_compression_s3tc || GLAD_GL_ANGLE_texture_compression_dxt3;
+    Dxt5 = GLAD_GL_EXT_texture_compression_s3tc || GLAD_GL_ANGLE_texture_compression_dxt5;
+    if (GLAD_GL_EXT_texture_filter_anisotropic)
+        glGetIntegerv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &MaxAnisotropy);
+    if (!glTextureUtils::CheckRenderTargets())
+        throw std::runtime_error("OpenXRay requires renderable RGBA16F textures with depth and stencil support.");
+#endif
     ComputeShadersSupported = false; // XXX: Implement compute shaders support
 
     if (glGenFramebuffers && glBindFramebuffer)
@@ -194,8 +230,11 @@ void CHW::CreateDevice(SDL_Window* hWnd)
 
 void CHW::DestroyDevice()
 {
-    CHK_GL(glDeleteFramebuffers(1, &pFB));
-    pFB = 0;
+    if (pFB)
+    {
+        CHK_GL(glDeleteFramebuffers(1, &pFB));
+        pFB = 0;
+    }
 
 #ifdef XR_PLATFORM_WEB
     emscripten_webgl_destroy_context(m_webgl);
@@ -232,7 +271,14 @@ void CHW::SetPrimaryAttributes(u32& windowFlags)
 #endif
     windowFlags |= SDL_WINDOW_OPENGL;
 
+#ifdef XR_PLATFORM_ANDROID
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+    windowFlags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 2);
+#else
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+#endif
 
     SDL_GL_SetAttribute(SDL_GL_RED_SIZE, 8);
     SDL_GL_SetAttribute(SDL_GL_GREEN_SIZE, 8);
@@ -240,14 +286,22 @@ void CHW::SetPrimaryAttributes(u32& windowFlags)
     SDL_GL_SetAttribute(SDL_GL_ALPHA_SIZE, 8);
 
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+#ifdef XR_PLATFORM_ANDROID
+    // The window only receives the final color blit.
+    SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 0);
+    SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 0);
+#else
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
     SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
+#endif
 
+#ifndef XR_PLATFORM_ANDROID
     if (!strstr(Core.Params, "-no_gl_context"))
     {
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 1);
     }
+#endif
 }
 
 IRender::RenderContext CHW::GetCurrentContext() const
@@ -313,6 +367,20 @@ void CHW::Present()
         GL_COLOR_BUFFER_BIT, GL_NEAREST);
 #endif
 
+#ifdef XR_PLATFORM_ANDROID
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, pFB);
+    static bool firstFrame = true;
+    if (firstFrame)
+    {
+        firstFrame = false;
+        const GLenum status = glCheckFramebufferStatus(GL_READ_FRAMEBUFFER);
+        const GLenum error = glGetError();
+        if (status != GL_FRAMEBUFFER_COMPLETE || error != GL_NO_ERROR)
+            SDL_LogError(SDL_LOG_CATEGORY_RENDER, "OpenXRay first frame: framebuffer 0x%x, GL error 0x%x", status, error);
+        else
+            SDL_Log("OpenXRay submitting first frame (%ux%u)", Device.dwWidth, Device.dwHeight);
+    }
+#endif
 #ifndef XR_PLATFORM_WEB
     SDL_GL_SwapWindow(m_window); // on the web the frame is presented when the loop callback returns
 #endif
@@ -327,6 +395,12 @@ DeviceState CHW::GetDeviceState() const
 
 std::pair<u32, u32> CHW::GetSurfaceSize()
 {
+#ifdef XR_PLATFORM_ANDROID
+    int width = 0, height = 0;
+    SDL_GL_GetDrawableSize(HW.m_window, &width, &height);
+    if (width > 0 && height > 0)
+        return { u32(width), u32(height) };
+#endif
     return
     {
         psDeviceMode.Width,
@@ -352,7 +426,7 @@ void CHW::EndPixEvent() const
 }
 } // namespace xray::render::RENDER_NAMESPACE
 
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
 namespace xray::render::RENDER_NAMESPACE
 {
 texture_upload_unit::texture_upload_unit(GLenum target) : target(target)

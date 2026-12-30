@@ -360,8 +360,21 @@ bool CUISequencer::GrabInput()
         return false;
 }
 
+#ifdef XR_PLATFORM_ANDROID
+bool AndroidIntroPlaying(IInputReceiver* receiver)
+{
+    auto* sequence = dynamic_cast<CUISequencer*>(receiver);
+    pcstr name = sequence ? sequence->GetTutorName() : nullptr;
+    return name && (!xr_strcmp(name, "intro_logo") || !xr_strcmp(name, "intro_game"));
+}
+#endif
+
 void CUISequencer::IR_OnMousePress(int btn)
 {
+#ifdef XR_PLATFORM_ANDROID
+    if (btn == MOUSE_1 && AndroidIntroPlaying(this))
+        return;
+#endif
     if (m_sequencer_items.size())
         m_sequencer_items.front()->OnMousePress(btn);
 
@@ -371,6 +384,14 @@ void CUISequencer::IR_OnMousePress(int btn)
 
 void CUISequencer::IR_OnMouseRelease(int btn)
 {
+#ifdef XR_PLATFORM_ANDROID
+    if (btn == MOUSE_1 && AndroidIntroPlaying(this))
+    {
+        m_flags.set(etsPlayEachItem, FALSE);
+        Stop();
+        return;
+    }
+#endif
     if (!GrabInput() && m_pStoredInputReceiver)
         m_pStoredInputReceiver->IR_OnMouseRelease(btn);
 }

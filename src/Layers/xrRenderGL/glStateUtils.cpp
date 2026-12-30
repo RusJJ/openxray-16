@@ -164,11 +164,14 @@ GLint ConvertTextureAddressMode(u32 Mode)
     case D3DTADDRESS_CLAMP:
         return (GLint)GL_CLAMP_TO_EDGE;
     case D3DTADDRESS_BORDER:
-#ifdef XR_PLATFORM_WEB
-        return (GLint)GL_CLAMP_TO_EDGE; // no border mode in GLES 3.0
-#else
-        return (GLint)GL_CLAMP_TO_BORDER;
+#ifdef XR_PLATFORM_ANDROID
+        if (!HW.BorderClamp)
+            return (GLint)GL_CLAMP_TO_EDGE;
+#elif defined(XR_OPENGL_ES)
+        if (!GLAD_GL_ES_VERSION_3_2)
+            return (GLint)GL_CLAMP_TO_EDGE;
 #endif
+        return (GLint)GL_CLAMP_TO_BORDER;
         //case D3DTADDRESS_MIRRORONCE:
         //	return ;
     default:

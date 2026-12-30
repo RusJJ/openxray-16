@@ -1,0 +1,33 @@
+<resources>
+    <string name="launcher_game_folder">Ficheiros do jogo</string>
+    <string name="launcher_startup">Ao iniciar</string>
+    <string name="launcher_choose_folder">Escolher pasta</string>
+    <string name="launcher_reset_folder">Usar OpenXR16</string>
+    <string name="launcher_play">Jogar</string>
+    <string name="launcher_share_log">Partilhar registo</string>
+    <string name="launcher_game_memory">O Android fechou o jogo por falta de memória.</string>
+    <string name="launcher_game_anr">O Android fechou o jogo porque deixou de responder.</string>
+    <string name="launcher_game_crashed">O jogo falhou.</string>
+    <string name="launcher_allow_storage">Permitir acesso</string>
+    <string name="launcher_skip_intro">Saltar vídeos de introdução</string>
+    <string name="launcher_storage_title">Acesso ao armazenamento</string>
+    <string name="launcher_storage_all_files">Para usar uma pasta partilhada, permita o acesso a todos os ficheiros nas definições do Android. A pasta da aplicação não precisa desta permissão.</string>
+    <string name="launcher_storage_legacy">Para usar uma pasta partilhada, permita o acesso ao armazenamento. A pasta da aplicação não precisa desta permissão.</string>
+    <string name="launcher_continue">Continuar</string>
+    <string name="launcher_storage_required">Permita o acesso ao armazenamento para usar uma pasta partilhada.</string>
+    <string name="launcher_storage_settings_missing">O Android não conseguiu abrir as definições de acesso ao armazenamento.</string>
+    <string name="launcher_storage_locations">Locais de armazenamento</string>
+    <string name="launcher_internal_storage">Armazenamento interno</string>
+    <string name="launcher_folder_back">← Voltar</string>
+    <string name="launcher_use_folder">Usar pasta</string>
+    <string name="launcher_folder_unavailable">Pasta indisponível. Volte a ligar a unidade ou escolha outra pasta.</string>
+    <string name="launcher_no_folder">Nenhuma pasta disponível</string>
+    <string name="launcher_folder_read_only">Escolha uma pasta onde o jogo possa guardar o seu progresso.</string>
+    <string name="launcher_ready">Ficheiros prontos</string>
+    <string name="launcher_not_ready">Verifique os ficheiros</string>
+    <string name="picker_empty">Sem subpastas</string>
+    <string name="launcher_sound">Som</string>
+    <string name="launcher_app_folder">Pasta da aplicação</string>
+    <string name="launcher_missing">Selecione a pasta de Shadow of Chernobyl ou Call of Pripyat.</string>
+    <string name="launcher_preparing">A preparar o jogo...</string>
+</resources>

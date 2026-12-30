@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/launcher_hero"
+    android:clipChildren="false"
+    android:layout_width="match_parent"
+    android:layout_height="232dp">
+
+    <FrameLayout
+        android:id="@+id/launcher_hero_art"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="start|top"
+        android:importantForAccessibility="noHideDescendants">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:src="@drawable/splash_oxr" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/launcher_hero_scrim" />
+    </FrameLayout>
+
+    <TextView
+        style="@style/LauncherHeroTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityHeading="true"
+        android:fontFamily="sans-serif-condensed"
+        android:autoSizeTextType="uniform"
+        android:autoSizeMinTextSize="16dp"
+        android:autoSizeMaxTextSize="42dp"
+        android:autoSizeStepGranularity="1dp"
+        android:maxLines="1"
+        android:paddingStart="26dp"
+        android:paddingEnd="26dp"
+        android:text="@string/app_name"
+        android:textColor="@color/launcher_text"
+        android:textSize="42sp"
+        android:textStyle="bold" />
+</FrameLayout>

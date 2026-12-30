@@ -1,0 +1,33 @@
+<resources>
+    <string name="launcher_game_folder">Fichiers du jeu</string>
+    <string name="launcher_startup">Démarrage</string>
+    <string name="launcher_choose_folder">Choisir un dossier</string>
+    <string name="launcher_reset_folder">Dossier OpenXR16</string>
+    <string name="launcher_play">Jouer</string>
+    <string name="launcher_share_log">Partager le journal</string>
+    <string name="launcher_game_memory">Android a fermé le jeu par manque de mémoire.</string>
+    <string name="launcher_game_anr">Android a fermé le jeu car il ne répondait plus.</string>
+    <string name="launcher_game_crashed">Le jeu a planté.</string>
+    <string name="launcher_allow_storage">Autoriser l’accès</string>
+    <string name="launcher_skip_intro">Passer les vidéos d’intro</string>
+    <string name="launcher_storage_title">Accès au stockage</string>
+    <string name="launcher_storage_all_files">Pour charger les fichiers du jeu PC d’origine depuis un dossier partagé, autorisez l’accès à tous les fichiers dans les paramètres Android. Le dossier de l’application ne nécessite pas cette autorisation.</string>
+    <string name="launcher_storage_legacy">Autorisez l’accès au stockage pour charger les fichiers du jeu PC d’origine depuis un dossier partagé. Le dossier de l’application ne nécessite pas cette autorisation.</string>
+    <string name="launcher_continue">Continuer</string>
+    <string name="launcher_storage_required">Autorisez l’accès au stockage pour utiliser un dossier partagé.</string>
+    <string name="launcher_storage_settings_missing">Android ne peut pas ouvrir les paramètres d’accès au stockage.</string>
+    <string name="launcher_storage_locations">Emplacements de stockage</string>
+    <string name="launcher_internal_storage">Stockage interne</string>
+    <string name="launcher_folder_back">← Retour</string>
+    <string name="launcher_use_folder">Utiliser ce dossier</string>
+    <string name="launcher_folder_unavailable">Dossier indisponible. Rebranchez le support de stockage ou choisissez un autre dossier.</string>
+    <string name="launcher_no_folder">Aucun dossier disponible</string>
+    <string name="launcher_folder_read_only">Choisissez un dossier accessible en écriture pour sauvegarder votre progression.</string>
+    <string name="launcher_ready">Fichiers prêts</string>
+    <string name="launcher_not_ready">Vérifiez les fichiers</string>
+    <string name="picker_empty">Aucun sous-dossier</string>
+    <string name="launcher_sound">Son</string>
+    <string name="launcher_app_folder">Dossier de lʼapplication</string>
+    <string name="launcher_missing">Sélectionnez le dossier de Shadow of Chernobyl ou de Call of Pripyat.</string>
+    <string name="launcher_preparing">Préparation du jeu...</string>
+</resources>

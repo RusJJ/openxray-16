@@ -49,8 +49,8 @@ void CRenderTarget::u_setrt(CBackend& cmd_list, const ref_rt& _1, const ref_rt& 
     {
         if (dwWidth[cmd_list.context_id] && dwHeight[cmd_list.context_id])
         {
-            VERIFY(_2->dwWidth  == dwWidth[cmd_list.context_id]);
-            VERIFY(_2->dwHeight == dwHeight[cmd_list.context_id]);
+            VERIFY(_3->dwWidth  == dwWidth[cmd_list.context_id]);
+            VERIFY(_3->dwHeight == dwHeight[cmd_list.context_id]);
         }
         else
         {
@@ -86,10 +86,10 @@ void CRenderTarget::u_setrt(CBackend& cmd_list, const ref_rt& _1, const ref_rt& 
         cmd_list.set_ZB(GL_NONE);
     }
 
-    VERIFY(dwWidth  != 0);
-    VERIFY(dwHeight != 0);
+    VERIFY(dwWidth[cmd_list.context_id]  != 0);
+    VERIFY(dwHeight[cmd_list.context_id] != 0);
 
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
     VERIFY(glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE);
 #else
     [[maybe_unused]] GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
@@ -106,6 +106,7 @@ void CRenderTarget::u_setrt(CBackend& cmd_list, const ref_rt& _1, const ref_rt& 
     GLenum buffers[3] = {GL_NONE, GL_NONE, GL_NONE};
 
     cmd_list.set_FB(HW.pFB);
+    cmd_list.set_RT(GL_NONE, 2);
 
     if (_1)
     {
@@ -164,7 +165,7 @@ void CRenderTarget::u_setrt(CBackend& cmd_list, const ref_rt& _1, const ref_rt& 
     VERIFY(dwWidth[cmd_list.context_id]  != 0);
     VERIFY(dwHeight[cmd_list.context_id] != 0);
 
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
     VERIFY(glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE);
 #else
     [[maybe_unused]] GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
@@ -194,7 +195,7 @@ void CRenderTarget::u_setrt(CBackend& cmd_list, u32 W, u32 H, GLuint _1, GLuint 
     cmd_list.set_RT(_3, 2);
     cmd_list.set_ZB(zb);
 
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
     VERIFY(glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE);
 #else
     [[maybe_unused]] GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);

@@ -1,0 +1,33 @@
+<resources>
+    <string name="launcher_game_folder">Oyun dosyaları</string>
+    <string name="launcher_startup">Başlangıç</string>
+    <string name="launcher_choose_folder">Klasör seç</string>
+    <string name="launcher_reset_folder">OpenXR16 klasörü</string>
+    <string name="launcher_play">Oyna</string>
+    <string name="launcher_share_log">Günlüğü paylaş</string>
+    <string name="launcher_game_memory">Android bellek yetersizliği nedeniyle oyunu kapattı.</string>
+    <string name="launcher_game_anr">Oyun yanıt vermediği için Android oyunu kapattı.</string>
+    <string name="launcher_game_crashed">Oyun çöktü.</string>
+    <string name="launcher_allow_storage">Erişime izin ver</string>
+    <string name="launcher_skip_intro">Giriş videolarını atla</string>
+    <string name="launcher_storage_title">Depolama erişimi</string>
+    <string name="launcher_storage_all_files">Orijinal PC oyun dosyalarını paylaşılan bir klasörden yüklemek için Android ayarlarında tüm dosyalara erişim izni verin. Uygulama klasörü bu izni gerektirmez.</string>
+    <string name="launcher_storage_legacy">Orijinal PC oyun dosyalarını paylaşılan bir klasörden yüklemek için depolama erişimine izin verin. Uygulama klasörü bu izni gerektirmez.</string>
+    <string name="launcher_continue">Devam et</string>
+    <string name="launcher_storage_required">Paylaşılan klasör kullanmak için depolama erişimine izin verin.</string>
+    <string name="launcher_storage_settings_missing">Android depolama izni ayarlarını açamadı.</string>
+    <string name="launcher_storage_locations">Depolama konumları</string>
+    <string name="launcher_internal_storage">Dahili depolama</string>
+    <string name="launcher_folder_back">← Geri</string>
+    <string name="launcher_use_folder">Klasörü kullan</string>
+    <string name="launcher_folder_unavailable">Klasöre erişilemiyor. Depolama cihazını yeniden bağlayın veya başka bir klasör seçin.</string>
+    <string name="launcher_no_folder">Kullanılabilir klasör yok</string>
+    <string name="launcher_folder_read_only">İlerlemenizi kaydetmek için yazılabilir bir klasör seçin.</string>
+    <string name="launcher_ready">Dosyalar hazır</string>
+    <string name="launcher_not_ready">Dosyaları kontrol edin</string>
+    <string name="picker_empty">Alt klasör yok</string>
+    <string name="launcher_sound">Ses</string>
+    <string name="launcher_app_folder">Uygulama klasörü</string>
+    <string name="launcher_missing">Shadow of Chernobyl veya Call of Pripyat klasörünü seçin.</string>
+    <string name="launcher_preparing">Oyun hazırlanıyor...</string>
+</resources>

@@ -70,14 +70,22 @@ public:
     pcstr OpenGLVersionString;
     pcstr ShadingVersion;
     bool ComputeShadersSupported;
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
     u32 TextureUploadUnit{};
+#endif
+#ifdef XR_PLATFORM_ANDROID
+    PFNGLDRAWELEMENTSBASEVERTEXPROC DrawElementsBaseVertex{};
+    bool BorderClamp{};
+    bool Dxt1{};
+    bool Dxt3{};
+    bool Dxt5{};
+    GLint MaxAnisotropy{ 1 };
 #endif
 };
 
 struct texture_upload_unit
 {
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
     const GLenum target;
     explicit texture_upload_unit(GLenum target);
     ~texture_upload_unit();

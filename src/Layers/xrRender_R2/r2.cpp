@@ -402,6 +402,8 @@ void CRender::create()
 #if defined(USE_DX11)
     o.dx11_sm4_1 = ps_r2_ls_flags.test((u32)R3FLAG_USE_DX10_1);
     o.dx11_sm4_1 = o.dx11_sm4_1 && (HW.FeatureLevel >= D3D_FEATURE_LEVEL_10_1);
+#elif defined(XR_PLATFORM_ANDROID)
+    o.dx11_sm4_1 = GLAD_GL_ES_VERSION_3_1;
 #elif defined(USE_OGL)
     o.dx11_sm4_1 = true;
 #else

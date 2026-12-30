@@ -234,6 +234,8 @@ void GetPlayerName_FromRegistry(char* name, u32 const name_size)
 #if defined(XR_PLATFORM_WINDOWS)
     if (!ReadRegistry_StrValue(REGISTRY_VALUE_USERNAME, name))
         name[0] = 0;
+#elif defined(XR_PLATFORM_ANDROID)
+    SDL_strlcpy(name, Core.UserName, name_size);
 #elif defined(XR_PLATFORM_POSIX)
     uid_t uid = geteuid();
     struct passwd* pw = getpwuid(uid);

@@ -415,10 +415,15 @@ void CRenderDevice::Run()
         Timer_MM_Delta = time_system - time_local;
     }
 
+#ifdef XR_PLATFORM_ANDROID
+    SDL_ShowWindow(m_sdlWnd);
+    UpdateWindowProps();
+#else
     SDL_HideWindow(m_sdlWnd); // workaround for SDL bug
     UpdateWindowProps();
     SDL_ShowWindow(m_sdlWnd);
     SDL_RaiseWindow(m_sdlWnd);
+#endif
 }
 
 void CRenderDevice::Shutdown()

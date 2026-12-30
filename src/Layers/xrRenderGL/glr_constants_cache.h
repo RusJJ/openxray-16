@@ -271,7 +271,7 @@ public:
         set(C, L, x, y, z, w);
     }
 
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
     ICF void seta(R_constant* C, u32 e, const Fvector4* values, u32 count)
     {
         VERIFY(RC_float == C->type);
@@ -281,8 +281,10 @@ public:
         if (C->destination & RC_dest_geometry) { L = C->gs; }
         if (C->destination & RC_dest_all) { L = C->pp; }
         L.location += e;
+#ifdef XR_PLATFORM_WEB
         for (u32 i = 0; i < count; ++i)
             g_uniformShadow.Update(L.program, L.location + i, &values[i], sizeof(Fvector4));
+#endif
         CHK_GL(glUniform4fv(L.location, count, reinterpret_cast<const float*>(values)));
     }
 #endif

@@ -643,7 +643,7 @@ static void invalid_parameter_handler(const wchar_t* expression, const wchar_t* 
 
 void xrDebug::OnThreadSpawn()
 {
-#ifndef __SANITIZE_ADDRESS__
+#if !defined(__SANITIZE_ADDRESS__) && !defined(XR_PLATFORM_ANDROID)
     std::signal(SIGINT,  nullptr);
     std::signal(SIGILL,  +[](int signal) { handler_base("illegal instruction"); });
     std::signal(SIGFPE,  +[](int signal) { handler_base("floating point error"); });

@@ -1,0 +1,33 @@
+<resources>
+    <string name="launcher_game_folder">Mga file ng laro</string>
+    <string name="launcher_startup">Pagsisimula</string>
+    <string name="launcher_choose_folder">Pumili ng folder</string>
+    <string name="launcher_reset_folder">Folder na OpenXR16</string>
+    <string name="launcher_play">Maglaro</string>
+    <string name="launcher_share_log">Ibahagi ang log</string>
+    <string name="launcher_game_memory">Isinara ng Android ang laro dahil kulang ang memory.</string>
+    <string name="launcher_game_anr">Isinara ng Android ang laro dahil hindi ito tumutugon.</string>
+    <string name="launcher_game_crashed">Nag-crash ang laro.</string>
+    <string name="launcher_allow_storage">Payagan ang access</string>
+    <string name="launcher_skip_intro">Laktawan ang mga intro</string>
+    <string name="launcher_storage_title">Access sa storage</string>
+    <string name="launcher_storage_all_files">Para mabasa ang mga orihinal na file ng laro sa PC mula sa shared folder, payagan ang access sa lahat ng file sa mga setting ng Android. Hindi ito kailangan sa folder ng app.</string>
+    <string name="launcher_storage_legacy">Payagan ang access sa storage para mabasa ang mga orihinal na file ng laro sa PC mula sa shared folder. Hindi ito kailangan sa folder ng app.</string>
+    <string name="launcher_continue">Magpatuloy</string>
+    <string name="launcher_storage_required">Payagan ang access sa storage para makagamit ng shared folder.</string>
+    <string name="launcher_storage_settings_missing">Hindi mabuksan ng Android ang mga setting ng pahintulot sa storage.</string>
+    <string name="launcher_storage_locations">Mga lokasyon ng storage</string>
+    <string name="launcher_internal_storage">Internal na storage</string>
+    <string name="launcher_folder_back">← Bumalik</string>
+    <string name="launcher_use_folder">Gamitin ang folder</string>
+    <string name="launcher_folder_unavailable">Hindi magamit ang folder. Ikonekta ulit ang storage o pumili ng ibang folder.</string>
+    <string name="launcher_no_folder">Walang magagamit na folder</string>
+    <string name="launcher_folder_read_only">Pumili ng folder kung saan puwedeng i-save ang laro.</string>
+    <string name="launcher_ready">Handa na ang mga file</string>
+    <string name="launcher_not_ready">Suriin ang mga file</string>
+    <string name="picker_empty">Walang subfolder</string>
+    <string name="launcher_sound">Tunog</string>
+    <string name="launcher_app_folder">Folder ng app</string>
+    <string name="launcher_missing">Piliin ang folder ng Shadow of Chernobyl o Call of Pripyat.</string>
+    <string name="launcher_preparing">Inihahanda ang laro...</string>
+</resources>

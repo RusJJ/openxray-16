@@ -25,6 +25,7 @@ void CSoundRender_CoreA::_initialize_devices_list()
         Log("! SOUND: OpenAL: No sound devices found.");
         bPresent = false;
         xr_delete(pDeviceList);
+        return;
     }
     bPresent = true;
 }
@@ -67,12 +68,16 @@ void CSoundRender_CoreA::_initialize()
         return;
     }
 
-    // clear errors
-    alGetError();
-    alcGetError(pDevice);
-
-    // Set active context
-    AC_CHK(alcMakeContextCurrent(pContext));
+    if (!alcMakeContextCurrent(pContext))
+    {
+        Log("! SOUND: OpenAL: Failed to activate context.");
+        alcDestroyContext(pContext);
+        pContext = nullptr;
+        alcCloseDevice(pDevice);
+        pDevice = nullptr;
+        bPresent = false;
+        return;
+    }
 
     // initialize listener
     A_CHK(alListener3f(AL_POSITION, 0.f, 0.f, 0.f));
@@ -136,13 +141,17 @@ void CSoundRender_CoreA::_clear()
         xr_delete(T);
     }
     s_targets.clear();
-    // Reset the current context to NULL.
-    alcMakeContextCurrent(nullptr);
-    // Release the context and the device.
-    alcDestroyContext(pContext);
-    pContext = nullptr;
-    alcCloseDevice(pDevice);
-    pDevice = nullptr;
+    if (pContext)
+    {
+        alcMakeContextCurrent(nullptr);
+        alcDestroyContext(pContext);
+        pContext = nullptr;
+    }
+    if (pDevice)
+    {
+        alcCloseDevice(pDevice);
+        pDevice = nullptr;
+    }
     xr_delete(pDeviceList);
 }
 

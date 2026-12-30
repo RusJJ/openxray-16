@@ -241,7 +241,9 @@ inline std::string rewrite(const std::string& source, bool vertexStage)
         size_t lineEnd = source.find('\n', lineStart);
         if (lineEnd == std::string::npos)
             lineEnd = source.size();
-        const std::string_view line(source.data() + lineStart, lineEnd - lineStart);
+        std::string_view line(source.data() + lineStart, lineEnd - lineStart);
+        if (!line.empty() && line.back() == '\r')
+            line.remove_suffix(1);
         lineStart = lineEnd + 1;
 
         if (skippingPerVertexBlock)
@@ -317,6 +319,17 @@ inline std::string rewrite(const std::string& source, bool vertexStage)
 
     if (!preambleInserted)
         output.insert(0, preamble);
+
+    // ESSL 3.00 rejects the double underscores in the FXAA macro names.
+    for (std::string_view prefix : { "FXAA_QUALITY__", "FXAA_CONSOLE__" })
+    {
+        size_t pos = 0;
+        while ((pos = output.find(prefix, pos)) != std::string::npos)
+        {
+            pos += prefix.size();
+            output[pos - 1] = 'X';
+        }
+    }
 
     const std::vector<main_body> bodies = find_main_bodies(output);
     if (bodies.empty() || varyings.empty())

@@ -37,6 +37,9 @@ void CUICursor::OnDeviceReset()
     }
     if (m_bound_to_system_cursor) // sanity
         Device.UpdateWindowRects();
+#ifdef XR_PLATFORM_ANDROID
+    m_bound_to_system_cursor = false;
+#endif
 }
 
 void CUICursor::OnUIReset()

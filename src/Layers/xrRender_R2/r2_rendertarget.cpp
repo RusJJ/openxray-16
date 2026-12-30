@@ -312,7 +312,7 @@ CRenderTarget::CRenderTarget()
         rt_Generic_0.create(r2_RT_generic0, w, h, D3DFMT_A8R8G8B8, 1);
         rt_Generic_1.create(r2_RT_generic1, w, h, D3DFMT_A8R8G8B8, 1);
         rt_Generic.create(r2_RT_generic, w, h, D3DFMT_A8R8G8B8, 1);
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
         rt_Forward.create("$user$forward", w, h, D3DFMT_A8R8G8B8, 1);
 #endif
 
@@ -365,6 +365,9 @@ CRenderTarget::CRenderTarget()
         // We only need to create rt_smap_surf on DX9, on DX10+ it's always a NULL render target
         // TODO: OGL: Don't create a color buffer for the shadow map.
 #if defined(USE_OGL)
+#ifdef XR_PLATFORM_ANDROID
+        if (!options.HW_smap || options.Tshadows)
+#endif
         rt_smap_surf.create(r2_RT_smap_surf, smapsize, smapsize, surf_format);
 #endif
 
@@ -639,7 +642,11 @@ CRenderTarget::CRenderTarget()
         {
             string256 name;
             xr_sprintf(name, "%s_%d", r2_RT_luminance_pool, it);
+#ifdef XR_PLATFORM_ANDROID
+            rt_LUM_pool[it].create(name, 1, 1, D3DFMT_R16F);
+#else
             rt_LUM_pool[it].create(name, 1, 1, D3DFMT_R32F);
+#endif
             RCache.ClearRT(rt_LUM_pool[it], 0x7f7f7f7f);
         }
         u_setrt(RCache, Device.dwWidth, Device.dwHeight, get_base_rt(), 0, 0, get_base_zb());

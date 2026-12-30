@@ -1,0 +1,33 @@
+<resources>
+    <string name="launcher_game_folder">Game files</string>
+    <string name="launcher_startup">Startup</string>
+    <string name="launcher_choose_folder">Choose folder</string>
+    <string name="launcher_reset_folder">Use OpenXR16 folder</string>
+    <string name="launcher_play">Play</string>
+    <string name="launcher_share_log">Share game log</string>
+    <string name="launcher_game_memory">Android closed the game because memory was low.</string>
+    <string name="launcher_game_anr">Android closed the game because it stopped responding.</string>
+    <string name="launcher_game_crashed">The game crashed last time.</string>
+    <string name="launcher_allow_storage">Allow storage access</string>
+    <string name="launcher_skip_intro">Skip intro videos</string>
+    <string name="launcher_storage_title">Storage access</string>
+    <string name="launcher_storage_all_files">To use a shared folder, allow access to all files in Android settings. You can use the app folder without this permission.</string>
+    <string name="launcher_storage_legacy">To use a shared folder, allow storage access. You can use the app folder without this permission.</string>
+    <string name="launcher_continue">Continue</string>
+    <string name="launcher_storage_required">Allow storage access to use a shared game folder.</string>
+    <string name="launcher_storage_settings_missing">Android could not open the storage permission settings.</string>
+    <string name="launcher_storage_locations">Storage locations</string>
+    <string name="launcher_internal_storage">Internal storage</string>
+    <string name="launcher_folder_back">← Back</string>
+    <string name="launcher_use_folder">Use folder</string>
+    <string name="launcher_folder_unavailable">Can’t open this folder. Reconnect the drive or choose another folder.</string>
+    <string name="launcher_no_folder">No folder available</string>
+    <string name="launcher_folder_read_only">Choose a folder where the game can save your progress.</string>
+    <string name="launcher_ready">Files ready</string>
+    <string name="launcher_not_ready">Files not ready</string>
+    <string name="picker_empty">No subfolders</string>
+    <string name="launcher_sound">Sound</string>
+    <string name="launcher_app_folder">App folder</string>
+    <string name="launcher_missing">Select a Shadow of Chernobyl or Call of Pripyat installation.</string>
+    <string name="launcher_preparing">Preparing game...</string>
+</resources>

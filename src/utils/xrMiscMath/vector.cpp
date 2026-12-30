@@ -5,16 +5,14 @@
 #include "xrCore/xrDebug_macros.h"
 #include "xrCore/xrDebug.h"
 
+#include <cmath>
 #include <limits>
 
 // normalize angle (0..2PI)
 float angle_normalize_always(float a)
 {
-	float div = a / PI_MUL_2;
-	int rnd = (div > 0) ? iFloor(div) : iCeil(div);
-	float frac = div - rnd;
-	if (frac < 0) frac += 1.f;
-	return frac * PI_MUL_2;
+	const float div = a / PI_MUL_2;
+	return (div - std::floor(div)) * PI_MUL_2;
 }
 
 // normalize angle (0..2PI)

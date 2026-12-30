@@ -29,11 +29,15 @@ void CRT::create(LPCSTR Name, u32 w, u32 h, D3DFORMAT f, u32 SampleCount /*= 1*/
     dwWidth = w;
     dwHeight = h;
     fmt = f;
+#ifdef XR_PLATFORM_ANDROID
+    if (!GLAD_GL_ES_VERSION_3_1)
+        SampleCount = 1;
+#endif
     sampleCount = SampleCount;
 
     // Get caps
     GLint max_width, max_height;
-#if defined(XR_PLATFORM_APPLE) || defined(XR_PLATFORM_WEB) // GLES 3.0 has no GL_MAX_FRAMEBUFFER_WIDTH either
+#if defined(XR_PLATFORM_APPLE) || defined(XR_OPENGL_ES)
     // https://developer.apple.com/library/archive/documentation/GraphicsImaging/Conceptual/OpenGL-MacProgGuide/opengl_offscreen/opengl_offscreen.html
     CHK_GL(glGetIntegerv(GL_MAX_TEXTURE_SIZE, &max_width));
     max_height = max_width;
@@ -54,8 +58,13 @@ void CRT::create(LPCSTR Name, u32 w, u32 h, D3DFORMAT f, u32 SampleCount /*= 1*/
     glGenTextures(1, &pRT);
     CHK_GL(glBindTexture(target, pRT));
     if (SampleCount > 1)
-        CHK_GL(glTexImage2DMultisample(GL_TEXTURE_2D_MULTISAMPLE, SampleCount, glTextureUtils::ConvertTextureFormat(fmt), w,
-        h, GL_FALSE));
+    {
+#ifdef XR_PLATFORM_ANDROID
+        CHK_GL(glTexStorage2DMultisample(target, SampleCount, glTextureUtils::ConvertTextureFormat(fmt), w, h, GL_FALSE));
+#else
+        CHK_GL(glTexImage2DMultisample(target, SampleCount, glTextureUtils::ConvertTextureFormat(fmt), w, h, GL_FALSE));
+#endif
+    }
     else
         CHK_GL(glTexStorage2D(GL_TEXTURE_2D, 1, glTextureUtils::ConvertTextureFormat(fmt), w, h));
 
@@ -90,7 +99,7 @@ void CRT::reset_end()
 void CRT::resolve_into(CRT& destination) const
 {
     glReadBuffer(GL_COLOR_ATTACHMENT0);
-#ifndef XR_PLATFORM_WEB // glDrawBuffers below covers it; glDrawBuffer does not exist in GLES
+#ifndef XR_OPENGL_ES // glDrawBuffers below covers it; glDrawBuffer does not exist in GLES
     glDrawBuffer(GL_COLOR_ATTACHMENT1);
 #endif
 
@@ -110,7 +119,7 @@ void CRT::resolve_into(CRT& destination) const
         GL_COLOR_BUFFER_BIT, GL_NEAREST));
 }
 
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
 void CRT::copy_into(CRT& destination) const
 {
     RCache.set_RT(pRT, 0);

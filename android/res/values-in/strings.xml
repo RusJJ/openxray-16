@@ -1,0 +1,33 @@
+<resources>
+    <string name="launcher_game_folder">File game</string>
+    <string name="launcher_startup">Saat memulai</string>
+    <string name="launcher_choose_folder">Pilih folder</string>
+    <string name="launcher_reset_folder">Pakai OpenXR16</string>
+    <string name="launcher_play">Main</string>
+    <string name="launcher_share_log">Bagikan log game</string>
+    <string name="launcher_game_memory">Android menutup game karena kekurangan memori.</string>
+    <string name="launcher_game_anr">Android menutup game karena tidak merespons.</string>
+    <string name="launcher_game_crashed">Game mengalami crash.</string>
+    <string name="launcher_allow_storage">Izinkan akses</string>
+    <string name="launcher_skip_intro">Lewati video intro</string>
+    <string name="launcher_storage_title">Izin penyimpanan</string>
+    <string name="launcher_storage_all_files">Untuk memuat file asli game PC dari folder bersama, izinkan akses ke semua file di Setelan Android. Folder aplikasi tidak memerlukan izin ini.</string>
+    <string name="launcher_storage_legacy">Izinkan akses penyimpanan untuk memuat file asli game PC dari folder bersama. Folder aplikasi tidak memerlukan izin ini.</string>
+    <string name="launcher_continue">Lanjutkan</string>
+    <string name="launcher_storage_required">Izinkan akses penyimpanan untuk memakai folder bersama.</string>
+    <string name="launcher_storage_settings_missing">Android tidak dapat membuka setelan izin penyimpanan.</string>
+    <string name="launcher_storage_locations">Lokasi penyimpanan</string>
+    <string name="launcher_internal_storage">Penyimpanan internal</string>
+    <string name="launcher_folder_back">← Kembali</string>
+    <string name="launcher_use_folder">Pakai folder</string>
+    <string name="launcher_folder_unavailable">Folder tidak tersedia. Sambungkan kembali penyimpanan atau pilih folder lain.</string>
+    <string name="launcher_no_folder">Tidak ada folder tersedia</string>
+    <string name="launcher_folder_read_only">Pilih folder yang bisa dipakai untuk menyimpan progres game.</string>
+    <string name="launcher_ready">File siap</string>
+    <string name="launcher_not_ready">File belum siap</string>
+    <string name="picker_empty">Tidak ada subfolder</string>
+    <string name="launcher_sound">Suara</string>
+    <string name="launcher_app_folder">Folder aplikasi</string>
+    <string name="launcher_missing">Pilih folder Shadow of Chernobyl atau Call of Pripyat.</string>
+    <string name="launcher_preparing">Menyiapkan game...</string>
+</resources>

@@ -333,33 +333,30 @@ IReader* open_chunk(void* ptr, u32 ID, pcstr archiveName, size_t archiveSize, bo
 #elif defined(XR_PLATFORM_POSIX)
 IReader* open_chunk(int fd, u32 ID, pcstr archiveName, size_t archiveSize, bool shouldDecrypt = false)
 {
-    u32 dwType;
-    size_t dwSize = 0;
-    ssize_t read_byte;
-    ::lseek(fd, 0L, SEEK_SET);
+    if (::lseek(fd, 0L, SEEK_SET) == -1)
+        return nullptr;
 
-    while (true)
+    size_t remaining = archiveSize;
+    while (remaining >= 8)
     {
-        read_byte = _read(fd, &dwType, 4);
-        if (read_byte == -1)
-            return nullptr;
-        else if (read_byte == 0)
+        u32 dwType, dwSize;
+        if (_read(fd, &dwType, 4) != 4 || _read(fd, &dwSize, 4) != 4)
             return nullptr;
 
-        u32 tempSize = 0;
-        read_byte = _read(fd, &tempSize, 4);
-        dwSize = tempSize;
-        if (read_byte == -1)
+        remaining -= 8;
+        if (dwSize > remaining)
             return nullptr;
-        else if (read_byte == 0)
-            return nullptr;
+        remaining -= dwSize;
 
         if ((dwType & ~CFS_CompressMark) == ID)
         {
             u8* src_data = xr_alloc<u8>(dwSize);
-            read_byte = _read(fd, src_data, dwSize);
+            if (_read(fd, src_data, dwSize) != static_cast<ssize_t>(dwSize))
+            {
+                xr_free(src_data);
+                return nullptr;
+            }
 
-            VERIFY(static_cast<size_t>(read_byte) == dwSize);
             if (dwType & CFS_CompressMark)
             {
                 u8* dest = nullptr;
@@ -373,6 +370,7 @@ IReader* open_chunk(int fd, u32 ID, pcstr archiveName, size_t archiveSize, bool 
                 if (!result && shouldDecrypt)
                 {
                     // Let's try to decode with RU key
+                    g_trivial_encryptor.encode(src_data, dwSize, src_data); // rollback
                     g_trivial_encryptor.decode(src_data, dwSize, src_data, trivial_encryptor::key_flag::russian);
                     result = _decompressLZ(&dest, &dest_sz, src_data, dwSize, archiveSize);
                 }
@@ -457,13 +455,17 @@ void CLocatorAPI::LoadArchive(archive& A, pcstr entrypoint)
     A.open();
     IReader* hdr = open_chunk(A.hSrcFile, 1, A.path.c_str(), A.size, shouldDecrypt);
 
-    R_ASSERT(hdr);
+    CHECK_OR_EXIT(hdr, make_string("Cannot read archive index: %s", A.path.c_str()));
 
     while (!hdr->eof())
     {
         archive_file_header header{ *hdr };
+        CHECK_OR_EXIT(header.ptr <= A.size && header.size_compr <= A.size - header.ptr,
+            make_string("Invalid archive entry in %s: %s", A.path.c_str(), header.name));
 
         string_path full;
+        CHECK_OR_EXIT(xr_strlen(fs_entry_point) + xr_strlen(header.name) < sizeof(string256),
+            make_string("Archive path too long: %s", header.name));
         strconcat(full, fs_entry_point, header.name);
         Register(full, A.vfs_idx, header.crc, header.ptr, header.size_real, header.size_compr, A.modif);
     }
@@ -953,8 +955,6 @@ void CLocatorAPI::setup_fs_path(pcstr fs_name)
 
 IReader* CLocatorAPI::setup_fs_ltx(pcstr fs_name)
 {
-    setup_fs_path(fs_name);
-
     // if (m_Flags.is(flTargetFolderOnly)) {
     // append_path ("$fs_root$", "", 0, FALSE);
     // return (0);
@@ -1001,6 +1001,10 @@ void CLocatorAPI::_initialize(u32 flags, pcstr target_folder, pcstr fs_name)
 
     // scan root directory
     string4096 buf;
+
+    // Archives found in the application directory need the filesystem root when registering entries.
+    if (!m_Flags.is(flTargetFolderOnly))
+        setup_fs_path(fs_name);
 
     // append application path
     if (m_Flags.is(flScanAppRoot))
@@ -2077,13 +2081,15 @@ bool CLocatorAPI::can_modify_file(pcstr path, pcstr name)
 
 CLocatorAPI::archive_file_header::archive_file_header(IReader& reader)
 {
+    CHECK_OR_EXIT(reader.elapsed() >= 2, "Truncated archive index");
     size = reader.r_u16();
+    CHECK_OR_EXIT(size >= ELEMENTS_SIZE && size <= reader.elapsed() && size - ELEMENTS_SIZE < sizeof(name),
+        "Invalid archive index entry");
     size_real = reader.r_u32();
     size_compr = reader.r_u32();
     crc = reader.r_u32();
 
     const size_t name_length = size - ELEMENTS_SIZE;
-    VERIFY(name_length < sizeof(name));
 
     reader.r(&name, name_length);
     name[name_length] = 0;

@@ -1,0 +1,33 @@
+<resources>
+    <string name="launcher_game_folder">Файли гри</string>
+    <string name="launcher_startup">Під час запуску</string>
+    <string name="launcher_choose_folder">Вибрати папку</string>
+    <string name="launcher_reset_folder">Папка OpenXR16</string>
+    <string name="launcher_play">Грати</string>
+    <string name="launcher_share_log">Поділитися журналом</string>
+    <string name="launcher_game_memory">Android закрив гру через брак оперативної пам’яті.</string>
+    <string name="launcher_game_anr">Android закрив гру, бо вона перестала відповідати.</string>
+    <string name="launcher_game_crashed">Гра завершилася з помилкою.</string>
+    <string name="launcher_allow_storage">Дозволити доступ</string>
+    <string name="launcher_skip_intro">Пропускати вступні відео</string>
+    <string name="launcher_storage_title">Доступ до сховища</string>
+    <string name="launcher_storage_all_files">Щоб завантажити оригінальні файли гри для ПК зі спільної папки, дозвольте доступ до всіх файлів у налаштуваннях Android. Для папки застосунку цей дозвіл не потрібен.</string>
+    <string name="launcher_storage_legacy">Щоб завантажити оригінальні файли гри для ПК зі спільної папки, дозвольте доступ до сховища. Для папки застосунку цей дозвіл не потрібен.</string>
+    <string name="launcher_continue">Продовжити</string>
+    <string name="launcher_storage_required">Для спільної папки потрібен доступ до сховища.</string>
+    <string name="launcher_storage_settings_missing">Не вдалося відкрити налаштування доступу до сховища.</string>
+    <string name="launcher_storage_locations">Сховища</string>
+    <string name="launcher_internal_storage">Внутрішня пам’ять</string>
+    <string name="launcher_folder_back">← Назад</string>
+    <string name="launcher_use_folder">Вибрати папку</string>
+    <string name="launcher_folder_unavailable">Папка недоступна. Під’єднайте накопичувач або виберіть іншу папку.</string>
+    <string name="launcher_no_folder">Немає доступних папок</string>
+    <string name="launcher_folder_read_only">Для збереження прогресу виберіть папку з дозволом на запис.</string>
+    <string name="launcher_ready">Файли готові</string>
+    <string name="launcher_not_ready">Перевірте файли</string>
+    <string name="picker_empty">Немає підпапок</string>
+    <string name="launcher_sound">Звук</string>
+    <string name="launcher_app_folder">Папка застосунку</string>
+    <string name="launcher_missing">Виберіть папку з Тінню Чорнобиля або Покликом Припʼяті.</string>
+    <string name="launcher_preparing">Підготовка гри...</string>
+</resources>
