@@ -177,7 +177,7 @@ public:
 
     void* Map(size_t offset, size_t size, bool flush = false);
     void Unmap();
-#ifdef XR_PLATFORM_WEB
+#if defined(XR_PLATFORM_WEB) || defined(XR_PLATFORM_ANDROID)
     void Unmap(size_t writtenSize);
 #endif
     bool IsValid() const;
@@ -208,7 +208,11 @@ private:
 
     VertexBufferHandle m_DeviceBuffer{};
     u32 m_RefCounter{};
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_PLATFORM_ANDROID
+    alignas(16) u8 m_Staging[4096];
+    size_t m_MappedOffset{};
+    size_t m_StagedSize{};
+#elif defined(XR_PLATFORM_WEB)
     xr_vector<u8> m_HostBuffer;
     size_t m_MappedOffset{};
     size_t m_MappedSize{};

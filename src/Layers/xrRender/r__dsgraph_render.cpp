@@ -6,6 +6,10 @@
 #include "FBasicVisual.h"
 #include "SkeletonCustom.h"
 #include "FLOD.h"
+#ifdef XR_PLATFORM_ANDROID
+#include "FTreeVisual.h"
+#include "xrCore/FMesh.hpp"
+#endif
 
 extern ENGINE_API float psHUD_FOV;
 
@@ -35,6 +39,38 @@ bool cmp_pass(const T& left, const T& right)
         return false;
     return left->second.ssa >= right->second.ssa;
 }
+
+#ifdef XR_PLATFORM_ANDROID
+static size_t render_tree_batch(CBackend& cmd_list, const mapNormalItems& items, size_t first)
+{
+    auto& tree = *static_cast<FTreeVisual_ST*>(items[first].pVisual);
+    Fvector4 rows[3 + 9 * FTreeVisual::MaxInstances];
+    u32 count = 1;
+    for (; count < FTreeVisual::MaxInstances && first + count < items.size(); ++count)
+    {
+        auto* visual = items[first + count].pVisual;
+        if (visual->getType() != MT_TREE_ST)
+            break;
+        const auto& next = *static_cast<FTreeVisual_ST*>(visual);
+        if (next.rm_geom != tree.rm_geom || next.vBase != tree.vBase || next.iBase != tree.iBase ||
+            next.dwPrimitives != tree.dwPrimitives || next.vCount != tree.vCount)
+            break;
+        next.write_instance(rows, cmd_list.get_xform_view(), count);
+    }
+    if (count == 1)
+        return 1;
+    const auto instances = cmd_list.get_c("xr_tree");
+    if (!instances)
+        return 1;
+
+    tree.write_instance(rows, cmd_list.get_xform_view(), 0);
+    cmd_list.set_ca(&*instances, 0, rows, 3 + 9 * count);
+    cmd_list.set_Geometry(tree.rm_geom);
+    cmd_list.Render(D3DPT_TRIANGLELIST, tree.vBase, 0, tree.vCount, tree.iBase, tree.dwPrimitives, count);
+    cmd_list.stat.r.s_flora.add(tree.vCount * count);
+    return count;
+}
+#endif
 
 void R_dsgraph_structure::render_graph(u32 _priority)
 {
@@ -66,8 +102,20 @@ void R_dsgraph_structure::render_graph(u32 _priority)
                 items.ssa = 0;
 
                 std::sort(items.begin(), items.end(), cmp_ssa<_NormalItem>);
-                for (const auto& item : items)
+                for (size_t i = 0; i < items.size(); ++i)
                 {
+                    const auto& item = items[i];
+#ifdef XR_PLATFORM_ANDROID
+                    if (item.pVisual->getType() == MT_TREE_ST && i + 1 < items.size())
+                    {
+                        const size_t count = render_tree_batch(cmd_list, items, i);
+                        if (count > 1)
+                        {
+                            i += count - 1;
+                            continue;
+                        }
+                    }
+#endif
                     const float LOD = calcLOD(item.ssa, item.pVisual->vis.sphere.R);
 #ifdef USE_DX11
                     cmd_list.LOD.set_LOD(LOD);

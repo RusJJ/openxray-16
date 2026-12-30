@@ -30,4 +30,6 @@
     <string name="launcher_app_folder">Carpeta de la aplicación</string>
     <string name="launcher_missing">Elige una instalación de Shadow of Chernobyl o Call of Pripyat.</string>
     <string name="launcher_preparing">Preparando el juego...</string>
+    <string name="launcher_reduced_resolution" formatted="false">Resolución de renderizado al 75%</string>
+    <string name="launcher_show_fps">Mostrar FPS</string>
 </resources>

@@ -22,6 +22,10 @@ protected:
     Fmatrix xform;
 
 public:
+#ifdef XR_PLATFORM_ANDROID
+    static constexpr u32 MaxInstances = 8;
+    void write_instance(Fvector4* rows, const Fmatrix& view, u32 index) const;
+#endif
     virtual void Render(CBackend& cmd_list, float LOD, bool use_fast_geo) override; // LOD - Level Of Detail  [0.0f - min, 1.0f - max], Ignored
     virtual void Load(LPCSTR N, IReader* data, u32 dwFlags);
     virtual void Copy(dxRender_Visual* pFrom);

@@ -134,11 +134,54 @@ struct FTreeVisual_setup
     }
 };
 
-void FTreeVisual::Render(CBackend& cmd_list, float /*LOD*/, bool use_fast_geo)
+static FTreeVisual_setup& tree_setup()
 {
     static FTreeVisual_setup tvs;
     if (tvs.dwFrame != Device.dwFrame)
         tvs.calculate();
+    return tvs;
+}
+
+#ifdef XR_PLATFORM_ANDROID
+void FTreeVisual::write_instance(Fvector4* rows, const Fmatrix& view, u32 index) const
+{
+    if (index == 0)
+    {
+        const auto& tvs = tree_setup();
+        rows[0].set(tvs.scale, tvs.scale, 0, 0);
+        rows[1] = tvs.wind;
+        rows[2] = tvs.wave;
+    }
+    rows += 3 + 9 * index;
+    const auto write_matrix = [](Fvector4* dst, const Fmatrix& m)
+    {
+        dst[0].set(m._11, m._21, m._31, m._41);
+        dst[1].set(m._12, m._22, m._32, m._42);
+        dst[2].set(m._13, m._23, m._33, m._43);
+    };
+    Fmatrix xform_v;
+    xform_v.mul_43(view, xform);
+    write_matrix(rows, xform);
+    write_matrix(rows + 3, xform_v);
+    const float s = ps_r__Tree_SBC * 1.3333f;
+    rows[6].set(s * c_scale.rgb.x, s * c_scale.rgb.y, s * c_scale.rgb.z, s * c_scale.hemi);
+    rows[7].set(s * c_bias.rgb.x, s * c_bias.rgb.y, s * c_bias.rgb.z, s * c_bias.hemi);
+    rows[8].set(s * c_scale.sun, s * c_bias.sun, 0, 0);
+}
+#endif
+
+void FTreeVisual::Render(CBackend& cmd_list, float /*LOD*/, bool use_fast_geo)
+{
+#ifdef XR_PLATFORM_ANDROID
+    if (const auto instances = cmd_list.get_c("xr_tree"))
+    {
+        Fvector4 rows[12];
+        write_instance(rows, cmd_list.get_xform_view(), 0);
+        cmd_list.set_ca(&*instances, 0, rows, 12);
+        return;
+    }
+#endif
+    auto& tvs = tree_setup();
 // setup constants
 #if RENDER != R_R1
     Fmatrix xform_v;

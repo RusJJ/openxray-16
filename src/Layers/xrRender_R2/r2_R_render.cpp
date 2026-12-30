@@ -140,7 +140,7 @@ void CRender::Render()
         BasicStats.Culling.End();
     }
 
-    //*******
+#ifndef XR_PLATFORM_ANDROID
     // Sync point
     BasicStats.WaitS.Begin();
     {
@@ -148,6 +148,7 @@ void CRender::Render()
     }
     BasicStats.WaitS.End();
     q_sync_point.End();
+#endif
 
     r_main.sync();
 

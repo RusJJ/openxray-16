@@ -536,6 +536,15 @@ void VertexStreamBuffer::Unmap(size_t writtenSize)
 void* VertexStreamBuffer::Map(size_t offset, size_t size, bool flush /*= false*/)
 {
     VERIFY(m_DeviceBuffer);
+#ifdef XR_PLATFORM_ANDROID
+    // Avoid a driver map/unmap round trip for small HUD and fullscreen batches.
+    if (!flush && size <= sizeof(m_Staging))
+    {
+        m_MappedOffset = offset;
+        m_StagedSize = size;
+        return m_Staging;
+    }
+#endif
     glBindBuffer(GL_ARRAY_BUFFER, m_DeviceBuffer);
 
     void *pData = nullptr;
@@ -549,10 +558,29 @@ void* VertexStreamBuffer::Map(size_t offset, size_t size, bool flush /*= false*/
     return pData;
 }
 
+#ifdef XR_PLATFORM_ANDROID
 void VertexStreamBuffer::Unmap()
+{
+    Unmap(m_StagedSize);
+}
+
+void VertexStreamBuffer::Unmap(size_t writtenSize)
+#else
+void VertexStreamBuffer::Unmap()
+#endif
 {
     VERIFY(m_DeviceBuffer);
     glBindBuffer(GL_ARRAY_BUFFER, m_DeviceBuffer);
+#ifdef XR_PLATFORM_ANDROID
+    if (m_StagedSize)
+    {
+        VERIFY(writtenSize <= m_StagedSize);
+        if (writtenSize)
+            CHK_GL(glBufferSubData(GL_ARRAY_BUFFER, m_MappedOffset, writtenSize, m_Staging));
+        m_StagedSize = 0;
+        return;
+    }
+#endif
     CHK_GL(glUnmapBuffer(GL_ARRAY_BUFFER));
 }
 #endif

@@ -30,4 +30,6 @@
     <string name="launcher_app_folder">Папка застосунку</string>
     <string name="launcher_missing">Виберіть папку з Тінню Чорнобиля або Покликом Припʼяті.</string>
     <string name="launcher_preparing">Підготовка гри...</string>
+    <string name="launcher_reduced_resolution" formatted="false">Роздільна здатність рендерингу 75%</string>
+    <string name="launcher_show_fps">Показувати FPS</string>
 </resources>

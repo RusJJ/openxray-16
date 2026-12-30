@@ -30,4 +30,6 @@
     <string name="launcher_app_folder">Folder ng app</string>
     <string name="launcher_missing">Piliin ang folder ng Shadow of Chernobyl o Call of Pripyat.</string>
     <string name="launcher_preparing">Inihahanda ang laro...</string>
+    <string name="launcher_reduced_resolution" formatted="false">75% na resolusyon sa pag-render</string>
+    <string name="launcher_show_fps">Ipakita ang FPS</string>
 </resources>

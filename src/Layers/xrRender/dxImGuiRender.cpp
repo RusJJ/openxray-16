@@ -56,6 +56,13 @@ void dxImGuiRender::Render(ImDrawData* data)
 #ifdef XR_PLATFORM_WEB
     if (data->CmdListsCount == 0)
         return;
+#elif defined(XR_PLATFORM_ANDROID)
+    if (data->CmdListsCount == 0)
+    {
+        const auto pending = [](const ImTextureData* texture) { return texture->Status != ImTextureStatus_OK; };
+        if (!data->Textures || std::none_of(data->Textures->begin(), data->Textures->end(), pending))
+            return;
+    }
 #endif
 
 #if defined(USE_DX11)

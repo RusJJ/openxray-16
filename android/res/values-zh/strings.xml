@@ -30,4 +30,6 @@
     <string name="launcher_app_folder">应用文件夹</string>
     <string name="launcher_missing">请选择切尔诺贝利的阴影或普里皮亚季的召唤安装目录。</string>
     <string name="launcher_preparing">正在准备游戏...</string>
+    <string name="launcher_reduced_resolution" formatted="false">以 75% 分辨率渲染</string>
+    <string name="launcher_show_fps">显示帧率</string>
 </resources>

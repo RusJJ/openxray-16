@@ -30,4 +30,6 @@
     <string name="launcher_app_folder">Dossier de lʼapplication</string>
     <string name="launcher_missing">Sélectionnez le dossier de Shadow of Chernobyl ou de Call of Pripyat.</string>
     <string name="launcher_preparing">Préparation du jeu...</string>
+    <string name="launcher_reduced_resolution" formatted="false">Résolution de rendu à 75 %</string>
+    <string name="launcher_show_fps">Afficher les FPS</string>
 </resources>

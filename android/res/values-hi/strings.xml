@@ -30,4 +30,6 @@
     <string name="launcher_app_folder">ऐप फ़ोल्डर</string>
     <string name="launcher_missing">Shadow of Chernobyl या Call of Pripyat का फ़ोल्डर चुनें।</string>
     <string name="launcher_preparing">गेम तैयार हो रहा है...</string>
+    <string name="launcher_reduced_resolution" formatted="false">75% रेंडर रिज़ॉल्यूशन</string>
+    <string name="launcher_show_fps">FPS दिखाएँ</string>
 </resources>

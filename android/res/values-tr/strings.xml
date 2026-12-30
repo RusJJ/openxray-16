@@ -30,4 +30,6 @@
     <string name="launcher_app_folder">Uygulama klasörü</string>
     <string name="launcher_missing">Shadow of Chernobyl veya Call of Pripyat klasörünü seçin.</string>
     <string name="launcher_preparing">Oyun hazırlanıyor...</string>
+    <string name="launcher_reduced_resolution" formatted="false">İşleme çözünürlüğü %75</string>
+    <string name="launcher_show_fps">FPS göster</string>
 </resources>

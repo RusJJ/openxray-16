@@ -92,6 +92,11 @@ void CBackend::Invalidate()
     z_enable = u32(-1);
     z_func = u32(-1);
     colorwrite_mask = u32(-1);
+#ifdef XR_PLATFORM_ANDROID
+    depth_write_mask = blend_enable = u32(-1);
+    blend_src = blend_dst = blend_src_alpha = blend_dst_alpha = u32(-1);
+    blend_op = blend_op_alpha = u32(-1);
+#endif
 #endif
 
     // Since constant buffers are unmapped (for DirecX 10)

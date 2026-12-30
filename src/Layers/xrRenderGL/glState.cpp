@@ -91,7 +91,7 @@ void glState::Apply()
         m_pDepthStencilState.StencilDepthFailOp
     );
 
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
     RCache.set_DepthWrite(m_pDepthStencilState.DepthWriteMask ? TRUE : FALSE);
     RCache.set_Blend(m_pBlendState.BlendEnable, m_pBlendState.SrcBlend, m_pBlendState.DestBlend,
         m_pBlendState.SrcBlendAlpha, m_pBlendState.DestBlendAlpha, m_pBlendState.BlendOp,

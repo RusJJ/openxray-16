@@ -182,6 +182,13 @@ private:
     u32 cull_mode;
     u32 z_enable;
     u32 z_func;
+#ifdef XR_PLATFORM_ANDROID
+    u32 depth_write_mask;
+    u32 blend_enable;
+    u32 blend_src, blend_dst;
+    u32 blend_src_alpha, blend_dst_alpha;
+    u32 blend_op, blend_op_alpha;
+#endif
 #endif
     u32 alpha_ref;
 
@@ -450,7 +457,7 @@ public:
                         u32 _zfail = D3DSTENCILOP_KEEP);
     IC void set_Z(u32 _enable);
     IC void set_ZFunc(u32 _func);
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
     IC void set_DepthWrite(u32 _enable);
     IC void set_Blend(u32 _enable, u32 _src, u32 _dst, u32 _srcAlpha, u32 _dstAlpha, u32 _op, u32 _opAlpha);
 #endif
@@ -544,7 +551,11 @@ public:
     }
 
     // Rendering
+#ifdef XR_PLATFORM_ANDROID
+    ICF void Render(D3DPRIMITIVETYPE T, u32 baseV, u32 startV, u32 countV, u32 startI, u32 PC, u32 instances = 1);
+#else
     ICF void Render(D3DPRIMITIVETYPE T, u32 baseV, u32 startV, u32 countV, u32 startI, u32 PC);
+#endif
     ICF void Render(D3DPRIMITIVETYPE T, u32 startV, u32 PC);
 
     ICF void submit()

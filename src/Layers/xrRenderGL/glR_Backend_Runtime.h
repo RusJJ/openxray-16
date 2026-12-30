@@ -78,7 +78,7 @@ IC void CBackend::ClearZB(GLuint zb, float depth)
     CHK_GL(glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, zb, 0));
 
     glDepthMask(GL_TRUE);
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
     depth_write_mask = TRUE;
 #endif
     glClearDepthf(depth);
@@ -96,7 +96,7 @@ IC void CBackend::ClearZB(GLuint zb, float depth, u8 stencil)
     glClearDepthf(depth);
 
     glStencilMask(~0);
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
     depth_write_mask = TRUE;
     stencil_writemask = u32(~0);
 #endif
@@ -157,7 +157,7 @@ IC bool CBackend::ClearZBRect(GLuint zb, float depth, size_t numRects, const Ire
         CHK_GL(glScissor(rects->left, bottom, rects->width(), rects->height()));
 
         glDepthMask(GL_TRUE);
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
         depth_write_mask = TRUE;
 #endif
         glClearDepthf(depth);
@@ -424,20 +424,27 @@ ICF void CBackend::DrawIndexedBaseVertex(GLenum topology, u32 indexCount, u32 st
 }
 #endif
 
+#ifdef XR_PLATFORM_ANDROID
+ICF void CBackend::Render(D3DPRIMITIVETYPE T, u32 baseV, u32 startV, u32 countV, u32 startI, u32 PC, u32 instances)
+#else
 ICF void CBackend::Render(D3DPRIMITIVETYPE T, u32 baseV, u32 startV, u32 countV, u32 startI, u32 PC)
+#endif
 {
     GLenum Topology = TranslateTopology(T);
     u32 iIndexCount = GetIndexCount(T, PC);
 
+#ifndef XR_PLATFORM_ANDROID
+    constexpr u32 instances = 1;
+#endif
     stat.render.calls++;
-    stat.render.verts += countV;
-    stat.render.polys += PC;
+    stat.render.verts += countV * instances;
+    stat.render.polys += PC * instances;
     constants.flush();
 #ifdef XR_PLATFORM_WEB
     DrawIndexedBaseVertex(Topology, iIndexCount, startI, baseV);
 #elif defined(XR_PLATFORM_ANDROID)
     const auto indices = reinterpret_cast<const void*>(startI * sizeof(GLushort));
-    if (HW.DrawElementsBaseVertex)
+    if (instances == 1 && HW.DrawElementsBaseVertex)
         CHK_GL(HW.DrawElementsBaseVertex(Topology, iIndexCount, GL_UNSIGNED_SHORT, indices, baseV));
     else
     {
@@ -453,7 +460,10 @@ ICF void CBackend::Render(D3DPRIMITIVETYPE T, u32 baseV, u32 startV, u32 countV,
         };
         if (baseV)
             setOffset(baseV * vb_stride);
-        CHK_GL(glDrawElements(Topology, iIndexCount, GL_UNSIGNED_SHORT, indices));
+        if (instances > 1)
+            CHK_GL(glDrawElementsInstanced(Topology, iIndexCount, GL_UNSIGNED_SHORT, indices, instances));
+        else
+            CHK_GL(glDrawElements(Topology, iIndexCount, GL_UNSIGNED_SHORT, indices));
         if (baseV)
             setOffset(0);
     }
@@ -515,7 +525,7 @@ IC void CBackend::SetViewport(const D3D_VIEWPORT& viewport) const
 IC void CBackend::set_Stencil(u32 _enable, u32 _func, u32 _ref, u32 _mask, u32 _writemask, u32 _fail, u32 _pass,
                               u32 _zfail)
 {
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
     if (stencil_enable != _enable)
     {
         stencil_enable = _enable;
@@ -589,7 +599,7 @@ IC void CBackend::set_ZFunc(u32 _func)
     }
 }
 
-#ifdef XR_PLATFORM_WEB
+#ifdef XR_OPENGL_ES
 IC void CBackend::set_DepthWrite(u32 _enable)
 {
     if (depth_write_mask == _enable)

@@ -235,6 +235,9 @@ inline std::string rewrite(const std::string& source, bool vertexStage)
 
     bool skippingPerVertexBlock = false;
     bool preambleInserted = false;
+#ifdef XR_PLATFORM_ANDROID
+    bool treeTransform = false;
+#endif
     size_t lineStart = 0;
     while (lineStart < source.size())
     {
@@ -266,6 +269,33 @@ inline std::string rewrite(const std::string& source, bool vertexStage)
         }
 
         const auto tokens = tokenize(strip_comment(line));
+
+#ifdef XR_PLATFORM_ANDROID
+        if (vertexStage && tokens.size() == 4 && tokens[0] == "uniform" && tokens[1] == "float3x4" &&
+            tokens[2] == "m_xform")
+            treeTransform = true;
+        if (treeTransform && tokens.size() >= 4 && tokens[0] == "uniform" &&
+            (tokens[2] == "c_sun" || (tokens[2] == "c_scale" && source.find("v_shadow_P") != std::string::npos)))
+        {
+            treeTransform = false;
+            output.append(line.data(), line.size());
+            // Three shared wind rows followed by up to eight tree transforms and lighting records.
+            output += R"(
+uniform highp vec4 xr_tree[75];
+#define consts xr_tree[0]
+#define wind xr_tree[1]
+#define wave xr_tree[2]
+#define XR_TREE_ROW(i) xr_tree[3 + 9 * gl_InstanceID + (i)]
+#define XR_TREE_MATRIX(i) transpose(mat3x4(XR_TREE_ROW(i), XR_TREE_ROW(i+1), XR_TREE_ROW(i+2)))
+#define m_xform XR_TREE_MATRIX(0)
+#define m_xform_v XR_TREE_MATRIX(3)
+#define c_scale XR_TREE_ROW(6)
+#define c_bias XR_TREE_ROW(7)
+#define c_sun XR_TREE_ROW(8).xy
+)";
+            continue;
+        }
+#endif
 
         if (is_builtin_redeclaration(tokens))
         {

@@ -86,7 +86,7 @@ void _VertexStream::Unlock(u32 Count, u32 Stride)
 #endif
     mPosition += Count * Stride;
 
-#ifdef XR_PLATFORM_WEB
+#if defined(XR_PLATFORM_WEB) || defined(XR_PLATFORM_ANDROID)
     pVB.Unmap(Count * Stride);
 #else
     pVB.Unmap();

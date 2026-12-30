@@ -1,5 +1,6 @@
 #include "xr_3da/stdafx.h"
 #include "xrEngine/x_ray.h"
+#include "xrEngine/defines.h"
 #include "xrGame/xrGame.h"
 #include "Include/xrRender/xrRender.h"
 #include <SDL.h>
@@ -24,15 +25,19 @@ extern "C" int SDL_main(int argc, char** argv)
             throw std::runtime_error("OpenXRay filesystem configuration is unavailable");
 
         std::string params = shoc ? "-shoc -fsltx ./fsgame_shoc.ltx -nosplash" : "-fsltx ./fsgame.ltx -nosplash";
+        bool showFPS = false;
         for (int i = 2; i < argc; ++i)
         {
             if (!strcmp(argv[i], "-nointro"))
                 params.append(" -nointro -nogameintro");
             else if (!strcmp(argv[i], "-nosound"))
                 params.append(" -nosound");
+            else if (!strcmp(argv[i], "-showfps"))
+                showFPS = true;
         }
         CApplication app{ params.c_str(), &xrGame,
             { xray::render::render_gl::GetRendererModule() } };
+        psDeviceFlags.set(rsShowFPS, showFPS);
         return app.Run();
     }
     catch (const std::exception& e)

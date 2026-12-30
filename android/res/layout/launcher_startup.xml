@@ -27,4 +27,18 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/launcher_sound" />
+
+    <Switch
+        android:id="@+id/reduced_resolution"
+        style="@style/LauncherSwitch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/launcher_reduced_resolution" />
+
+    <Switch
+        android:id="@+id/show_fps"
+        style="@style/LauncherSwitch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/launcher_show_fps" />
 </LinearLayout>

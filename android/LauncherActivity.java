@@ -10,9 +10,12 @@ import android.os.storage.*;
 import android.provider.Settings;
 import android.view.InputDevice;
 import android.view.MotionEvent;
+import android.view.SurfaceHolder;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.*;
 import org.libsdl.app.SDLActivity;
+import org.libsdl.app.SDLSurface;
 import java.io.*;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
@@ -56,6 +59,8 @@ public final class LauncherActivity extends Activity
         findViewById(R.id.launcher_share_log).setOnClickListener(v -> shareLog());
         bind(R.id.launcher_skip_intro, "skip", false);
         bind(R.id.sound, "sound", true);
+        bind(R.id.reduced_resolution, "reduced", false);
+        bind(R.id.show_fps, "fps", false);
     }
 
     private void bind(int id, String key, boolean value)
@@ -74,10 +79,40 @@ public final class LauncherActivity extends Activity
     public static final class GameActivity extends SDLActivity
     {
         private float mouseX, mouseY;
+        private float scaleX = 1, scaleY = 1;
+
+        @Override protected SDLSurface createSDLSurface(Context context)
+        {
+            if (!getIntent().getBooleanExtra("reduced", false))
+                return super.createSDLSurface(context);
+
+            return new SDLSurface(context)
+            {
+                @Override protected void onSizeChanged(int w, int h, int oldWidth, int oldHeight)
+                {
+                    super.onSizeChanged(w, h, oldWidth, oldHeight);
+                    if (w > 0 && h > 0)
+                        getHolder().setFixedSize(Math.max(1, w * 3 / 4), Math.max(1, h * 3 / 4));
+                }
+
+                @Override public void surfaceChanged(SurfaceHolder holder, int format, int width, int height)
+                {
+                    super.surfaceChanged(holder, format, width, height);
+                    // SDL normalizes touch coordinates in view pixels.
+                    mWidth = Math.max(1, getWidth());
+                    mHeight = Math.max(1, getHeight());
+                    scaleX = width / mWidth;
+                    scaleY = height / mHeight;
+                }
+            };
+        }
 
         @Override protected void onCreate(Bundle state)
         {
             super.onCreate(state);
+            if (mSurface != null && getIntent().getBooleanExtra("reduced", false))
+                mSurface.setLayoutParams(new RelativeLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             setWindowStyle(true);
         }
 
@@ -109,7 +144,7 @@ public final class LauncherActivity extends Activity
                     onNativeMouse(buttons, action, move ? x - mouseX : 0, move ? y - mouseY : 0, true);
                 }
                 else
-                    onNativeMouse(buttons, action, x, y, false);
+                    onNativeMouse(buttons, action, x * scaleX, y * scaleY, false);
                 mouseX = x;
                 mouseY = y;
                 return true;
@@ -405,9 +440,13 @@ public final class LauncherActivity extends Activity
             args.add("-nointro");
         if (!prefs.getBoolean("sound", true))
             args.add("-nosound");
+        if (prefs.getBoolean("fps", false))
+            args.add("-showfps");
         findViewById(R.id.exit_status).setVisibility(View.GONE);
         prefs.edit().putLong("launched", System.currentTimeMillis()).apply();
-        startActivity(new Intent(this, GameActivity.class).putExtra("args", args.toArray(new String[0])));
+        startActivity(new Intent(this, GameActivity.class)
+            .putExtra("reduced", prefs.getBoolean("reduced", false))
+            .putExtra("args", args.toArray(new String[0])));
     }
 
     private static boolean hasCallOfPripyat(File root)

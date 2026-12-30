@@ -30,4 +30,6 @@
     <string name="launcher_app_folder">應用程式資料夾</string>
     <string name="launcher_missing">請選擇車諾比之影或普里皮亞季的呼喚安裝資料夾。</string>
     <string name="launcher_preparing">正在準備遊戲...</string>
+    <string name="launcher_reduced_resolution" formatted="false">以 75% 解析度算繪</string>
+    <string name="launcher_show_fps">顯示幀率</string>
 </resources>

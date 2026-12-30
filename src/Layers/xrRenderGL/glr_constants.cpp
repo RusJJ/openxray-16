@@ -36,6 +36,11 @@ BOOL R_constant_table::parse(void* _desc, u32 destination)
 #ifdef XR_OPENGL_ES
     u16 samplerStage = 0;
 #endif
+    R_constant_setup* samplerHandler = &binder_sampler;
+#ifdef XR_PLATFORM_ANDROID
+    if (GLAD_GL_ES_VERSION_3_1)
+        samplerHandler = nullptr;
+#endif
 
     for (GLint i = 0; i < uniformCount; i++)
     {
@@ -121,7 +126,7 @@ BOOL R_constant_table::parse(void* _desc, u32 destination)
                 C->name = name;
                 C->destination = RC_dest_sampler;
                 C->type = RC_sampler;
-                C->handler = &binder_sampler;
+                C->handler = samplerHandler;
                 R_constant_load& L = C->samp;
                 if (destination & RC_dest_all)
 #ifdef XR_OPENGL_ES
@@ -134,12 +139,17 @@ BOOL R_constant_table::parse(void* _desc, u32 destination)
                 L.cls = RC_sampler;
                 L.location = r_location;
                 L.program = program;
+#ifdef XR_PLATFORM_ANDROID
+                // Texture units are fixed for the lifetime of the linked program.
+                if (!samplerHandler)
+                    CHK_GL(glProgramUniform1i(program, L.location, L.index));
+#endif
             }
             else
             {
                 R_ASSERT(C->destination == RC_dest_sampler);
                 R_ASSERT(C->type == RC_sampler);
-                R_ASSERT(C->handler == &binder_sampler);
+                R_ASSERT(C->handler == samplerHandler);
                 R_constant_load& L = C->samp;
 #ifdef XR_OPENGL_ES
                 R_ASSERT((destination & RC_dest_all) || L.index == r_index);

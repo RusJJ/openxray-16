@@ -30,4 +30,6 @@
     <string name="launcher_app_folder">Папка приложения</string>
     <string name="launcher_missing">Выберите папку с Тенью Чернобыля или Зовом Припяти.</string>
     <string name="launcher_preparing">Подготовка игры...</string>
+    <string name="launcher_reduced_resolution" formatted="false">Разрешение рендеринга 75%</string>
+    <string name="launcher_show_fps">Показывать FPS</string>
 </resources>
